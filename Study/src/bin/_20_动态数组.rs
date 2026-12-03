@@ -1,109 +1,111 @@
-// 动态数组: 可变长度的数组 存放位置: 堆
-
-
+// ============================================================
+// 第 20 课：动态数组 Vec
+// ============================================================
+// Vec<T>：长度可变的数组，所有元素类型相同，数据存放在【堆】上。
+// （对比第 2 课的数组 [T; N]：长度固定，存在栈上）
 
 fn main() {
-    let mut v1:Vec<i32> = Vec::new(); // 创建一个空Vec 需要指定类型
-    let v2:Vec<i32> = vec![1,2,3]; // 直接带初始值
-    let v3:Vec<i32> = vec![0;5]; // 重复填充 5个0
-    let v4:Vec<i32> = Vec::with_capacity(100); // 预分配容量
-    let v5:Vec<i32> = (1..=5).collect(); // 从迭代器收集 [1,2,3,4,5]
+    // ---------- 创建 Vec ----------
+    let mut v1: Vec<i32> = Vec::new(); // 创建空 Vec，需要指定元素类型（或后面能推断出来）
+    let v2: Vec<i32> = vec![1, 2, 3]; // vec! 宏：直接带初始值
+    let v3: Vec<i32> = vec![0; 5]; // 重复填充：5 个 0
+    let v4: Vec<i32> = Vec::with_capacity(100); // 预分配容量（长度仍是 0），减少后续扩容次数
+    let v5: Vec<i32> = (1..=5).collect(); // 从迭代器收集：[1, 2, 3, 4, 5]
 
-    v1.push(1); // 向v1中放入一个10 末尾
+    v1.push(1); // 【修正】原注释写"放入一个10"，实际放入的是 1。push 是在末尾追加
     v1.push(2);
     println!("{:?} {:?} {:?} {:?} {:?}", v1, v2, v3, v4, v5);
 
+    // ---------- 增删元素 ----------
+    let mut v: Vec<i32> = Vec::new();
+    v.push(1); // 尾部添加：[1]
+    v.insert(1, 2); // 在指定下标插入：[1, 2]（下标 1 等于当前长度，相当于追加）
 
-    // 增删元素
-    let mut v:Vec<i32> = Vec::new();
-    v.push(1); // 尾部添加
-    v.insert(1,2); // 在指定下标插入
+    let last = v.pop(); // 弹出尾部元素，返回 Option：Some(2)；v 变成 [1]
+    let x = v.remove(0); // 删除指定下标的元素并返回它：1；v 变成 []
+    println!("{:?} {:?}", last, x); // Some(2) 1
 
-    let last = v.pop(); // 弹出尾部元素 Some()
-    let x = v.remove(0); // 删除指定下标元素 并且返回
-    println!("{:?} {:?}",last,x);
-
-    v.extend([1,2,3,4,5,6]); // 批量添加
-    v.truncate(4); // 只保留前4个
-    println!("{:?}",v);
-    v.clear(); // 清空
+    v.extend([1, 2, 3, 4, 5, 6]); // 批量添加
+    v.truncate(4); // 只保留前 4 个：[1, 2, 3, 4]
+    println!("{:?}", v);
+    v.clear(); // 清空所有元素
     // pop() 返回 Option<T>，因为空 Vec 没东西可弹
-    // remove 和 insert 需要移动后面的元素，是 O(n) 操作；push / pop 均摊 O(1)
+    // remove 和 insert 需要移动后面的元素，是 O(n) 操作；push / pop 均摊 O(1)，很快
     // 下标越界时，remove / insert 会 panic
 
+    // ---------- 访问元素 ----------
+    let v: Vec<i32> = vec![1, 2, 3, 4, 5];
+    // 方式 1：通过下标访问，越界会 panic
+    println!("{} {} {} {} {}", v[0], v[1], v[2], v[3], v[4]);
+    // println!("{}", v[100]); // 越界 panic
 
-    // 访问元素
-    let v:Vec<i32> = vec![1,2,3,4,5];
-    // 1.通过下标访问 越界会panic
-    println!("{} {} {} {} {}",v[0],v[1],v[2],v[3],v[4]);
-    // println!("{}",v[100]); // 越界 panic
-
-    // 2.get访问 返回Option 越界返回None
+    // 方式 2：get 访问，返回 Option，越界返回 None（更安全）
     match v.get(11) {
         Some(x) => println!("找到:{x}"),
-        None => println!("下标越界")
+        None => println!("下标越界"),
     }
 
+    // ---------- 遍历 ----------
+    let mut v: Vec<i32> = vec![1, 2, 3, 4, 5];
 
-    // 遍历
-    let mut v:Vec<i32> = vec![1,2,3,4,5];
-
-    // 1.不可变借用遍历 v后面还能继续使用
+    // 1. 不可变借用遍历：v 后面还能继续使用
     for x in &v {
-        print!("{x}");
+        print!("{x}"); // 每个 x 是 &i32
     }
     println!();
 
-    // 2.可变借用遍历
+    // 2. 可变借用遍历：可以修改每个元素
     for x in &mut v {
-        *x += 1; // 要使用* 解引用
+        *x += 1; // x 是 &mut i32，要修改它指向的值，必须用 * 解引用
     }
-    println!("{:?}",v);
+    println!("{:?}", v); // [2, 3, 4, 5, 6]
 
-    // 3.带下标遍历
-    for (i,x) in v.iter().enumerate() {
+    // 3. 带下标遍历：enumerate 会产出 (下标, 元素)
+    for (i, x) in v.iter().enumerate() {
         println!("第{i}个是{x}");
     }
 
-    // 4.消耗所有权遍历 v之后不能使用
+    // 4. 消耗所有权遍历：直接 for x in v，v 之后不能再使用
     for x in v {
-        print!("{x}");
+        print!("{x}"); // 这里 x 是 i32 本身
     }
+    println!();
 
-    // 所有权与借用规则
-    let mut v:Vec<i32> = vec![1,2,3];
+    // ---------- 所有权与借用规则 ----------
+    let mut v: Vec<i32> = vec![1, 2, 3];
 
-    let first = &v[1];
-    // v.push(4); // 编译报错
-    // push时如果容量不够Vec会重新分配一块更大的内存把旧数据搬过去旧内存被释放这时first指向的就是已释放的内存悬垂引用
-    println!("{first}"); // 先使用在修改
-    v.push(4);
-    let first = v[0]; // 或者直接拷贝
+    let first = &v[1]; // first 是对 v 内部元素的不可变引用
+    // v.push(4); // 编译报错！
+    // 原因：push 时如果容量不够，Vec 会重新分配一块更大的内存，把旧数据搬过去，旧内存被释放，
+    // 这时 first 指向的就是已释放的内存（悬垂引用）。所以 Rust 禁止"持有引用的同时修改 Vec"
+    println!("{first}"); // 先使用 first（之后 first 不再用了）
+    v.push(4); // 再修改，这样就没问题
+    let first = v[0]; // 或者直接"拷贝"一个值出来（i32 是 Copy），而不是借用
     println!("{first}");
 
-
-    // 常用操作
+    // ---------- 常用操作 ----------
     let mut v = vec![5, 3, 8, 1, 9, 2];
 
-    // 1.查询
-    println!("{}", v.len()); // 数组长度
-    println!("{}", v.is_empty()); // 是否为空
-    println!("{}", v.contains(&8)); // 查询是否包含指定元素
+    // 1. 查询
+    println!("{}", v.len()); // 数组长度 6
+    println!("{}", v.is_empty()); // 是否为空 false
+    println!("{}", v.contains(&8)); // 是否包含指定元素 true（参数要传引用）
 
-    // 2.排序
-    v.sort(); // 从小到大排序
-    v.reverse(); // 反转
-    v.sort_by(|a,b| b.cmp(a)); // 自定义排序
+    // 2. 排序
+    v.sort(); // 从小到大排序：[1, 2, 3, 5, 8, 9]
+    v.reverse(); // 反转：[9, 8, 5, 3, 2, 1]
+    v.sort_by(|a, b| b.cmp(a)); // 自定义排序：b.cmp(a) 表示从大到小，结果仍是 [9, 8, 5, 3, 2, 1]
 
-    // 3.去重 需要先排序只去相邻重复
+    // 3. 去重：dedup 只会去掉"相邻"的重复元素，所以通常需要先排序
     let mut d = vec![1, 1, 2, 2, 3, 1];
     d.dedup();
+    println!("{:?}", d); // [1, 2, 3, 1]（最后的 1 与前面不相邻，所以保留）
 
-    // 条件保留
-    v.retain(|&x| x > 2);
+    // 4. 条件保留：只保留满足条件的元素，其余删除
+    v.retain(|&x| x > 2); // [9, 8, 5, 3]
 
-    // 切片
+    // 5. 切片：取一部分（引用，不复制）
     let s = &v[0..3];
-    println!("{:?}",v);
-    println!("{:?}",s);
+    println!("{:?}", v); // [9, 8, 5, 3]
+    println!("{:?}", s); // [9, 8, 5]
 }

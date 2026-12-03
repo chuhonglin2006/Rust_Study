@@ -1,17 +1,24 @@
-// 变量遮蔽
-
-// Rust 允许使用相同变量名重新声明变量
+// ============================================================
+// 第 4 课：变量遮蔽（Shadowing）
+// ============================================================
+// Rust 允许使用相同的变量名重新声明变量，新变量会"遮蔽"（盖住）旧变量。
+// 之后再使用这个名字，用到的就是最新的那一个。
 
 fn main() {
-    let number = 10;
-    let number = number + 10;
-    let number = number + 10;
-    let number = number + 10;
-    println!("{number}");
+    let number = 10; // 第一个 number = 10
+    let number = number + 10; // 第二个 number = 20（用旧的 number 算出新值，再遮蔽旧的）
+    let number = number + 10; // 第三个 number = 30
+    let number = number + 10; // 第四个 number = 40
+    println!("{number}"); // 输出 40
 
-    // 与 mut 不同 遮蔽允许修改变量的类型
-    let num = "100"; // string
-    let num = num.len(); // 无符号整数类型
-    println!("{num}");
-    
+    // 与 mut 的区别：
+    //   mut  ：同一个变量，值可以改，但【类型不能变】
+    //   遮蔽 ：本质是创建了一个全新的变量，所以【类型也可以变】
+    let num = "100"; // 这里 num 是 &str（字符串切片）类型
+    let num = num.len(); // 这里新的 num 是 usize（无符号整数）类型，值是字符串长度 3
+    println!("{num}"); // 输出 3
+
+    // 对比：如果用 mut，下面这样写会编译报错，因为类型变了
+    // let mut s = "100";
+    // s = s.len(); // 错误：期望 &str，得到 usize
 }

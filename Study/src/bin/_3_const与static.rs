@@ -1,50 +1,63 @@
-// Rust有两种全局值声明的方式
-// const: 常量
-// static: 静态变量
+// ============================================================
+// 第 3 课：const 与 static
+// ============================================================
+// Rust 有两种声明"全局值"的方式：
+//   const  : 常量
+//   static : 静态变量
 
-
-// const常量
+// ---------- const 常量 ----------
 const PI: f64 = 3.14;
 const MAX_SIZE: usize = 1024;
 const PORT: u16 = 8080;
 /*
-常量必须指定类型
-常量必须在声明时初始化
-常量不能被修改
-常量名称通常使用全大写蛇形命名法
-常量值必须能够在编译期确定
+const 的规则：
+1. 必须指定类型（不能省略，不像 let 可以推断）
+2. 必须在声明时初始化
+3. 不能被修改（也不能加 mut）
+4. 名称通常使用"全大写 + 下划线"命名（如 MAX_SIZE）
+5. 值必须能在【编译期】确定（不能是运行时才知道的值，比如读文件的结果）
 */
 
-
-// static静态变量
+// ---------- static 静态变量 ----------
 static MAX: usize = 1024;
 /*
-在程序运行期间一直存在
-具有固定的静态存储位置
-可以通过引用获取它的地址
-不能像普通变量一样直接修改（普通 static 是不可变的）
+static 的特点：
+1. 在程序运行期间一直存在
+2. 有固定的静态存储位置（固定的内存地址）
+3. 可以通过引用获取它的地址
+4. 普通 static 是不可变的，不能像普通变量一样直接修改
 */
 
-// static mut: 可变静态变量
+// ---------- static mut：可变静态变量 ----------
 static mut SIZE: usize = 100;
-
+// 可变的全局变量很危险（多线程同时改会数据竞争），所以每次读写都必须放进 unsafe 块
 
 fn main() {
     println!("{PI} {MAX_SIZE} {PORT}");
-    // LOCAL_MAX 定义在函数作用域 GLOBAL_MAX 定义在模块作用域
-    const LOCAL_MAX: u32 = 200;
+
+    // const 也可以定义在函数内部（作用域只在这个函数里）
+    const LOCAL_MAX: u32 = 200; // 函数作用域，只能在 main 里用
     println!("{LOCAL_MAX}");
-    // const 特点: 编译期确定
 
+    // 取 static 的地址并打印（{:p} 用于打印指针/引用的地址）
     let a = &MAX;
-    println!("{:p}",a);
+    println!("{:p}", a);
 
-    // const 是常量值，编译器可以直接在使用位置替换它的值，不保证每次引用都指向同一块内存
-    // static 有唯一的静态存储位置，同一个静态项的引用指向同一块内存
+    // const 与 static 的核心区别：
+    // const  是"常量值"，编译器可以直接在每个使用的位置把它的值替换进去，
+    //        不保证每次引用都指向同一块内存
+    // static 有"唯一的静态存储位置"，同一个静态项的引用始终指向同一块内存
 
-
-    unsafe { // 这里需要使用unsafe包裹起来才能改变 防止多线程数据竞争
+    // 修改 static mut 必须使用 unsafe 块：
+    // 因为多线程同时修改可能产生数据竞争，编译器无法替你保证安全，需要你自己负责
+    unsafe {
         SIZE += 1;
     }
 
+    // 实际开发中应尽量避免 static mut，需要可修改的全局计数器时，
+    // 推荐用原子类型（线程安全，且不需要 unsafe）：
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static COUNTER: AtomicUsize = AtomicUsize::new(0);
+    COUNTER.fetch_add(1, Ordering::SeqCst); // 原子地加 1
+    println!("{}", COUNTER.load(Ordering::SeqCst)); // 读取当前值，输出 1
 }
