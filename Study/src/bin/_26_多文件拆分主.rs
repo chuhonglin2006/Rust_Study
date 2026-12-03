@@ -1,8 +1,8 @@
 mod _26_file;
-use _26_file::run;
+use _26_file::say::say_hello;
 
 
 
 fn main() {
-    run();
+    say_hello();
 }
