@@ -79,12 +79,7 @@ impl Error for InputError {}
 fn check_input(input: &str) -> Result<u32, InputError> {
     // map_err：只转换错误部分，这里把 ParseIntError 换成带有原始输入的 NotNumber
     // 这里没有为 InputError 实现 From，所以用 map_err 手动转换，再用 ? 返回
-    let input: u32 = input
-        .parse()
-        .map_err(|_| InputError::NotNumber(input.to_string()))?;
-
-    // 【修正】原代码用 (1..150) 是左闭右开，实际合法范围是 1~149，
-    // 但报错信息里写的是 1~150。改成 1..=150（闭区间）后才与提示一致
+    let input: u32 = input.parse().map_err(|_| InputError::NotNumber(input.to_string()))?;
     if !(1..=150).contains(&input) {
         return Err(InputError::OutOfRange {
             input,
@@ -95,7 +90,7 @@ fn check_input(input: &str) -> Result<u32, InputError> {
     Ok(input)
 }
 
-// 【补充】因为两个错误类型都实现了 Error，所以可以用 Box<dyn Error> 统一接收：
+// 因为两个错误类型都实现了 Error，所以可以用 Box<dyn Error> 统一接收：
 // ? 会自动把不同的错误类型转成 Box<dyn Error>
 fn run(a: &str, b: &str) -> Result<(), Box<dyn Error>> {
     let age = check_age(a)?; // 可能返回 AgeError

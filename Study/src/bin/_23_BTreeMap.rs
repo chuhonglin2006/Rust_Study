@@ -4,7 +4,6 @@
 // BTreeMap 与 HashMap 一样，都是按"键值对"保存数据，
 // 区别是：BTreeMap 会按照 Key 的大小【自动排序】，遍历时是从小到大。
 // 代价：查找/插入比 HashMap 稍慢（O(log n)），而且 Key 必须能比较大小（实现 Ord）。
-// 【修正】原注释把 HashMap 拼成了 HashMpa
 
 use std::collections::BTreeMap;
 
@@ -51,7 +50,7 @@ fn main() {
     println!("{}", map.len()); // 获取元素数量：4
     map.clear(); // 清空
 
-    // 【补充】范围查询：只有有序的 BTreeMap 才能做到
+    // 范围查询：只有有序的 BTreeMap 才能做到
     let ranged: BTreeMap<i32, &str> = BTreeMap::from([(1, "a"), (2, "b"), (3, "c"), (4, "d")]);
     for (k, v) in ranged.range(2..4) {
         println!("范围内 {k}:{v}"); // 2:b  3:c（左闭右开）

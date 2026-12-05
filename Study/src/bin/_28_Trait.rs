@@ -17,7 +17,6 @@ mod trait_1 {
 
     trait Intro1 {
         // 定义一个 trait
-        // 【修正】原来写成 fn intro1(&self) {}（带空方法体），变成了"默认实现"，
         // 实现者可以忘了重写也不会报错。想要"必须由各类型自己实现"，
         // 应该只写函数签名、以分号结尾（没有方法体），这样漏实现编译器会报错
         fn intro1(&self);
@@ -49,7 +48,7 @@ mod trait_2 {
     use crate::{Student, Teacher};
 
     trait Intro2 {
-        fn intro2(&self); // 【修正】同上，去掉空方法体，改为必须实现
+        fn intro2(&self);
     }
     impl Intro2 for Student {
         fn intro2(&self) {
@@ -83,7 +82,6 @@ mod trait_3 {
     trait Intro3 {
         // 默认方法：实现者不重写就用这份
         fn intro3(&self) {
-            // 【修正】原注释"默认方法可以访问 self 但是要添加一个方法并且重写"说得不清楚：
             // trait 里并不知道实现它的结构体有哪些字段，所以默认方法不能直接写 self.name。
             // 正确做法是：在 trait 里再声明一个"必须实现"的方法 name()，
             // 让每个类型自己返回名字，默认方法再通过 self.name() 来使用它
@@ -118,7 +116,7 @@ mod trait_4 {
     use crate::Student;
 
     trait Intro4 {
-        fn intro4(&self); // 【修正】同上，去掉空方法体
+        fn intro4(&self);
     }
 
     impl Intro4 for Student {
@@ -145,7 +143,6 @@ mod trait_5 {
     // 在使用泛型时，限制这个泛型类型"必须实现了某个 trait"
     // 泛型 T 可以是任何类型，编译器不知道它能做什么，所以不能随便使用它的功能
     fn show<T: Display>(value: T) {
-        // 【修正】原注释说"编译器不知道T实现了println方法"不太准确：
         // println!("{value}") 需要 value 能用 {} 格式化，也就是实现了 Display。
         // 如果不加 Display 约束，编译器无法确定 T 能不能这样打印，会报错
         println!("{value}");

@@ -20,7 +20,7 @@ fn match_guard() {
         n if n >= 90 => {
             println!("优秀");
         }
-        // 【补充】再加一个分支，让 85 能命中：
+        // 再加一个分支，让 85 能命中：
         n if n >= 80 => {
             println!("良好:{n}"); // 85 命中这里
         }
@@ -56,7 +56,6 @@ fn deconstruction() {
     let Student { name, age, score } = stu; // 字段名同时就是新变量名
     println!("{name} {age} {score}");
     // 使用 .. 表示剩余字段不需要关心、直接忽略；也可以用 字段: 新名字 来改名
-    // 【修正】原注释"不需要关系"为错别字，应为"不需要关心"
     let stu2 = Student {
         name: String::from("李四"),
         age: 21,
@@ -166,7 +165,7 @@ fn while_let() {
     }
     println!(); // 3 3 3 3 3
 
-    // 【补充】最经典的用法：不断从栈（Vec）里弹出元素，直到弹空（pop 返回 None）
+    // 最经典的用法：不断从栈（Vec）里弹出元素，直到弹空（pop 返回 None）
     let mut stack = vec![1, 2, 3];
     while let Some(top) = stack.pop() {
         print!("{top} "); // 3 2 1

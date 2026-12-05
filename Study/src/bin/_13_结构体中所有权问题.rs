@@ -46,7 +46,7 @@ fn main() {
 
     // 一个结构体想要实现 Copy，它的所有字段都必须实现 Copy（并且还需要同时实现 Clone）
     // 【补充】例如下面这个只含整数的结构体可以 Copy：
-    #[derive(Clone, Copy)]
+    #[derive(Copy,Clone)]
     struct Point {
         x: i32,
         y: i32,

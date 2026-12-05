@@ -14,4 +14,3 @@ use _26_file::say::say_hello;
 fn main() {
     say_hello(); // Hello
 }
-// 提示：如果 Cargo 提示 _26_file.rs 缺少 main，请看 _26_file.rs 顶部的说明

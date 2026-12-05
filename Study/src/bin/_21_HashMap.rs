@@ -28,7 +28,6 @@ fn main() {
 
     let result = score.get("张三");
     println!("{:?}", result); // Some(90)
-    // 【修正】原注释写的 Option<&v> 应为 Option<&V>（V 是值的类型）：
     // get 返回的是 Option<&V>，因为 get 只是"借用"集合中的数据，不拿走数据
 
     // 检查 Key 是否存在
@@ -51,7 +50,7 @@ fn main() {
     // remove 会根据 key 找到对应数据并删除，返回被删除的 value（Option）
 
     // ---------- 遍历 ----------
-    // 【补充】遍历得到的是 (&key, &value)，注意顺序是不固定的
+    // 遍历得到的是 (&key, &value)，注意顺序是不固定的
     for (name, s) in &score {
         println!("{name}:{s}");
     }
@@ -64,5 +63,4 @@ fn main() {
     println!("{}", score.is_empty()); // false
     // 清空
     score.clear();
-    // 想要"按 key 排序"的键值对，用下一课之后的 BTreeMap
 }

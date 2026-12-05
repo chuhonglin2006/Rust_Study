@@ -20,7 +20,7 @@ fn func(a: i32, b: i32) -> Result<i32, String> {
     }
 }
 
-// 【补充】? 运算符：遇到 Err 就立刻把错误返回给调用者，遇到 Ok 就取出里面的值继续往下走
+// ? 运算符：遇到 Err 就立刻把错误返回给调用者，遇到 Ok 就取出里面的值继续往下走
 // 函数的返回类型必须也是 Result，错误类型要能对得上
 fn parse_double(s: &str) -> Result<i32, ParseIntError> {
     let n = s.parse::<i32>()?; // 解析失败就直接 return Err(...)
@@ -35,7 +35,6 @@ fn main() {
     // ---------- 处理 Result ----------
 
     // 方法 1：match
-    // 【修正】原注释"字符串解析法"不太准确，parse 是字符串的"解析方法"，把字符串转换成指定类型
     match "10".parse::<i32>() {
         // ::<i32> 叫 turbofish 语法，用来指定要解析成的类型
         Ok(n) => println!("解析成功:{n}"),

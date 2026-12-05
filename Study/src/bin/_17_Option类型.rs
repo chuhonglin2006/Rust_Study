@@ -72,7 +72,6 @@ fn main() {
     println!("{}", w.is_some_and(|n| n > 3)); // false：有值，并且值大于 3 才为 true
 
     // ---------- map：对里面的值进行变换 ----------
-    // 【修正】原注释"进行交换"应为"进行变换"
     let o = Some(5);
     let o = o.map(|n| n * 2); // |n| n * 2 是闭包（匿名函数），把 Some 里的值乘 2
     // Some 时执行变换，None 时原样保持 None
@@ -83,7 +82,7 @@ fn main() {
     println!("{:?}", Some(4).filter(|n| n % 2 == 0)); // Some(4)
 
     // ---------- and_then：链式调用多个可能失败的步骤 ----------
-    // 【补充】map 的闭包返回普通值；and_then 的闭包返回的是另一个 Option，避免出现 Option<Option<T>>
+    // map 的闭包返回普通值；and_then 的闭包返回的是另一个 Option，避免出现 Option<Option<T>>
     println!("{:?}", Some(4).and_then(|n| func(100, n))); // Some(25)
     println!("{:?}", Some(0).and_then(|n| func(100, n))); // None（除数为 0）
 

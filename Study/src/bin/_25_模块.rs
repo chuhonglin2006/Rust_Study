@@ -79,7 +79,6 @@ fn main() {
     // 使用 pub(crate) 的函数
     databases::connect();
     // 使用 pub(super) 的函数：只能通过 school::run 间接调用
-    // 【修正】原注释写的是"使用super中定义的函数"，实际调用的是 school 模块对外公开的 run
     school::run();
     // school::study(); // 编译错误：不能直接使用，study 在私有子模块 student 里
 
