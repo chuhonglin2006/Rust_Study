@@ -176,7 +176,102 @@ mod ord {
     }
 }
 
+mod default {
+    // Default 表示一个类型可以创建默认值
 
+    pub fn func_6() {
+        // 使用default
+        let a: i32 = Default::default();
+        let b: String = Default::default();
+        let c: bool = Default::default();
+        println!("{a} {b} {c}");
+    }
+    // 常见类型的默认值
+    // i32	0
+    // u32	0
+    // f64	0.0
+    // bool	false
+    // String	空字符串
+    // Vec<T>	空 Vec
+    // Option<T>	None
+
+    // 使用default创建结构体
+    // #[derive(Default)]
+    struct Student {
+        name:String,
+        age:u32,
+        score:f64
+    }
+    // 自定义default 有时候我们不希望使用 Rust 自动生成的默认值
+    // 例如，我们希望学生默认年龄为 18 岁
+    impl Default for Student {
+        fn default() -> Self {
+            Self {
+                name:String::from("未命名"),
+                age:18,
+                score:0.0
+            }
+        }
+    }
+    pub fn func_6_6() {
+        let s = Student::default();
+        println!("姓名：{}", s.name);
+        println!("年龄：{}", s.age);
+        println!("分数：{}", s.score);
+
+
+        // 结构体更新语法与default
+        let ss = Student {
+            name:String::from("张三"),
+            ..Default::default()
+        };
+        // ..Default::default() 表示 没用手动指定的字段 全部使用默认值
+        println!("姓名：{}", ss.name);
+        println!("年龄：{}", ss.age);
+        println!("分数：{}", ss.score);
+    }
+}
+
+mod form_and_into {
+    // from与into长用于不同类型之间的转换
+
+    // 1.from : 表示某个类型可以从另一个类型转换而来
+    pub fn from() {
+        let a:String = String::from("Rust");
+        // 使用String的from实现 将字符串字面量转换为String
+        println!("{a}");
+
+        let a:i32 = 100;
+        let b:i64 = i64::from(a);
+        println!("{b}");
+    }
+
+    // 2.into : into与from相反 表示把某个类型转换为目标类型
+    pub fn into() {
+        let a:i32 = 100;
+        let b:i64 = a.into(); // 表示把a转换为目标类型 如果没有明确的目标类型，可能就会出现类型推断错误
+        println!("{b}");
+    }
+
+    // from与into的关系 : 只要你为目标类型实现了 From，Rust 就会自动为源类型提供对应的 Into 实现
+    struct Student {
+        age:u32
+    }
+    impl From<u32> for Student {
+        fn from(age: u32) -> Self {
+            Self {
+                age
+            }
+        }
+    }
+    pub fn func_7() {
+        let s1 = Student::from(18); // 使用from
+        let s2:Student = 20u32.into();
+        println!("{}", s1.age);
+        println!("{}", s2.age);
+    }
+    // 一般来说，推荐优先实现 From，而不是直接实现 Into 因为标准库会自动提供相应的 Into 实现
+}
 
 
 fn main() {
@@ -189,6 +284,9 @@ fn main() {
     partialord::func_4();
     ord::func_5();
     ord::func_5_5();
-
-
+    default::func_6();
+    default::func_6_6();
+    form_and_into::from();
+    form_and_into::into();
+    form_and_into::func_7();
 }
