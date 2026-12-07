@@ -2,10 +2,14 @@ mod info;
 use info::*;
 use std::io;
 use std::io::Write;
+use std::collections::HashMap;
+use std::fs;
 
 fn main() {
     // 无限操作 直到退出
+    create::create_file().expect("文件创建失败");
     let mut map = create::create_hashmap();
+    read_file::read_file(&mut map).expect("加载失败");
     loop {
         println!("1.添加学生\n2.查询信息\n3.修改学生信息\n4.删除学生\n5.退出");
         print!("请输入操作编号:");
@@ -88,17 +92,22 @@ fn main() {
                     3 => {
                         print!("请输入学生ID:");
                         io::stdout().flush().unwrap();
-                        let mut student_id:String = String::new();
+                        let mut student_id: String = String::new();
                         io::stdin().read_line(&mut student_id).expect("读取失败");
                         match student_id.trim().parse::<i32>() {
                             Ok(v) => {
                                 if map.contains_key(&v) {
                                     print!("请输入要修改的字段:");
                                     io::stdout().flush().unwrap();
-                                    let mut filed:String = String::new();
-                                    io::stdin().read_line(&mut filed).expect("读取失败");
-                                    let filed = filed.trim().to_string();
-                                    change::change_info(v,filed, &mut map);
+                                    let mut field: String = String::new();
+                                    io::stdin().read_line(&mut field).expect("读取失败");
+
+                                    // 修改成功才写回文件
+                                    if change::change_info(v, field.trim(), &mut map) {
+                                        if let Err(e) = save_all(&map) {
+                                            println!("保存文件失败: {}", e);
+                                        }
+                                    }
                                 } else {
                                     println!("学号不存在");
                                     continue;
@@ -109,26 +118,6 @@ fn main() {
                                 continue;
                             }
                         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                     }
                     4 => {
                         print!("请输入要删除的学生ID:");
@@ -173,4 +162,22 @@ fn main() {
             }
         }
     }
+}
+fn save_all(students: &HashMap<i32, Students>) -> io::Result<()> {
+    // HashMap 遍历顺序是随机的，先把 id 排序，保证每次写出的文件顺序一致
+    let mut ids: Vec<_> = students.keys().collect();
+    ids.sort();
+
+    let items: Vec<String> = ids
+        .iter()
+        .map(|id| {
+            let s = &students[id];
+            format!(
+                r#"  "{}": {{ "name": "{}", "age": {}, "score": {}, "teacher": "{}", "class": {} }}"#,
+                id, s.name, s.age, s.score, s.teacher, s.class
+            )
+        })
+        .collect();
+
+    fs::write("student.json", format!("{{\n{}\n}}\n", items.join(",\n")))
 }
