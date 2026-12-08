@@ -54,7 +54,7 @@ fn main() {
     for (name, s) in &score {
         println!("{name}:{s}");
     }
-
+    
     // ---------- 其它方法 ----------
     let mut score: HashMap<&str, i32> = HashMap::from([("张三", 90), ("李四", 85), ("王五", 95)]);
     // 获取元素数量

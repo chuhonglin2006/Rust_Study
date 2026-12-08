@@ -46,8 +46,8 @@ mod third {
     pub fn func_3() ->std::io::Result<()> {
         // 创建文件 已经存在会被清空
         let mut file = File::create("hello.txt")?;
-        file.write_all("hello\n".as_bytes())?; //
-        writeln!(file, "数字:{}",42)?; //  // 像 println! 一样格式化写入
+        file.write_all("hello\n".as_bytes())?; // 写入
+        writeln!(file, "数字:{}",42)?; // 像 println! 一样格式化写入
 
         // 打开文件 只读
         let mut file = File::open("hello.txt")?;
@@ -124,3 +124,4 @@ fn main() {
     fifth::func_5().expect("读取失败");
     six::func_6();
 }
+
