@@ -135,7 +135,7 @@ mod three {
     fn three_1() {
         // map 转换元素
         let vec = vec![1,2,3,4,5];
-        let result:Vec<i32> = vec.iter().map(|x| x * 2).collect();
+        let result:Vec<i32> = vec.iter().map(|x| *x * 2).collect();
         println!("{:?}",result);
         // map() 会把每个元素传给闭包，然后将闭包的返回值作为新的元素
         // map() 本身不会立即执行，后面需要使用 collect() 等消费迭代器的方法
@@ -252,11 +252,6 @@ mod four {
         four_1();
     }
 }
-
-
-
-
-
 
 
 
