@@ -30,7 +30,7 @@ mod one {
         // or_insert_with 初始计算代价太大时使用
         // or_insert(x) 里的 x 不管 key 存不存在都会先计算如果初始值创建成本高用闭包可以懒计算只有 key 不存在时才执行
         let mut cache:HashMap<u32,String> = HashMap::new();
-        let v = cache.entry(1).or_insert_with(|| {
+        let _v = cache.entry(1).or_insert_with(|| {
             println!("计算中...");
             "1的结果".to_string()
         });

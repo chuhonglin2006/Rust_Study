@@ -34,7 +34,7 @@ mod first {
     // }
     // 这就是生命周期存在的意义：防止悬垂引用
     // 悬垂引用（dangling reference）：引用还在，但它指向的数据已经被释放。
-    // 在 C/C++ 里这会导致未定义行为，Rust 在编译期就把它拦下来。
+    // Rust 在编译期就把它拦下来。
 }
 
 mod second {
@@ -118,11 +118,11 @@ mod third {
     // （比如字段是 String、i32，数据就存放在结构体自己内部）
     // 但如果字段是【引用】，结构体只是"借用"别人的数据，就必须标注生命周期。
 
-    struct _Student<'a,'b> {
+    struct _Student<'a, 'b> {
         // struct _Student<'a,'b>：在结构体名字后面声明生命周期参数
-        name:&'a str, // 表示 name 保存的是一个引用，这个引用必须在结构体使用期间保持有效
+        name: &'a str, // 表示 name 保存的是一个引用，这个引用必须在结构体使用期间保持有效
         // Student 不能比它所引用的字符串活得更久
-        teacher:&'b str  // 结构体中也能有多个生命周期
+        teacher: &'b str  // 结构体中也能有多个生命周期
         // 这里 name 和 teacher 可以分别来自不同的数据，各自有各自的有效范围
     }
 
@@ -130,21 +130,17 @@ mod third {
     //     let stu;
     //     {
     //         let name = String::from("Tom");
-    //         stu = Student {
-    //             name:&name,
+    //         let teacher = String::from("Mike");
+    //         stu = _Student {
+    //             name: &name,
+    //             teacher: &teacher,
     //         }
     //     }
-    //     println!("{}",stu.name);
+    //     println!("{}", stu.name);
     //     // name 在内部作用域创建。
     //     // student 保存了 name 的引用。
     //     // 内部作用域结束，name 被销毁。
     //     // student 仍然存在，引用已经失效
-    //
-    //     // 提醒：这段注释掉的代码本身还有几处不严谨，如果要取消注释运行需要修正：
-    //     //   1. 上面定义的结构体叫 _Student，这里写成了 Student
-    //     //   2. 结构体有 name 和 teacher 两个字段，这里只初始化了 name
-    //     //   3. 结构体初始化的语句末尾缺少分号 ;
-    //     // 修正之后，仍然会因为"name 活得不够久"而报错，这才是想演示的重点。
     // }
 }
 
