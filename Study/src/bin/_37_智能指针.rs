@@ -220,7 +220,103 @@ mod three {
     }
 }
 
+mod four {
+    /// Cell : 简单的内部可变性 Cell<T> 和 RefCell<T> 都属于内部可变性工具 它们的区别在于使用方式
+    use std::cell::Cell;
 
+    fn four_1() {
+        let a = Cell::new(100);
+        println!("{}",a.get()); // 获取内部的值
+        a.set(200); // 替换内部的值
+        println!("{}",a.get());
+        // get() 要求内部类型实现 Copy
+    }
+    //Cell 和 RefCell 的区别
+    // 对比	                    Cell          RefCell
+    // 修改方式	             get()、set()   borrow_mut()
+    // 是否运行时检查借用冲突	    不需要	       需要
+    // 适合的数据	          通常是简单的Copy类型  各种类型
+    // 是否可能因借用冲突 panic	不会	           会
+    pub fn four_mian() {
+        four_1();
+
+    }
+}
+
+mod five {
+    use std::cell::RefCell;
+    use std::ffi::c_long;
+    use std::rc::{Rc, Weak};
+
+    /// Weak : 弱引用
+    /// Rc 通过引用计数器管理数据 如果两个Rc互相引用 就会出现内存泄露
+    /// A拥有B B拥有A A、B的计数都无法归零 内存无法释放
+    /// Weak与Rc的区别 : 不拥有数据 不增加强引用计数 不能阻止数据释放 访问内部数据需要升级
+
+    fn five_1() {
+        // Weak 的基本使用
+        let a = Rc::new(100);
+
+        // 创建弱引用
+        let b:Weak<i32> = Rc::downgrade(&a);
+
+        println!("强引用:{}",Rc::strong_count(&a));
+        println!("弱引用:{}",Rc::weak_count(&a));
+
+        // 升级 Weak 能访问内部数据
+        if let Some(c) = b.upgrade() {
+            // b.upgrade() : 尝试将弱引用升级为强引用 返回 Option<Rc<T>>
+            println!("数据:{c}");
+        }
+    }
+
+    fn five_2() {
+        // Weak 解决引用循环
+        // 假设一个父节点 一个子节点 父节点拥有子节点 子节点需要知道父节点是 谁如果两边都使用Rc 就可能会出现循环引用
+        // 可以改为 父节点通过Rc拥有子节点 子节点通过Weak指向父节点
+
+        struct Node {
+            value: i32,
+            // 父节点 : 使用弱引用
+            parent: RefCell<Weak<Node>>,
+            // 子节点 : 使用强引用
+            son: RefCell<Vec<Rc<Node>>>
+        }
+
+        // 创建父节点
+        let parent = Rc::new(Node {
+            value:1,
+            parent:RefCell::new(Weak::new()),
+            son:RefCell::new(Vec::new())
+        });
+        // 创建子节点
+        let son = Rc::new(Node {
+            value:2,
+            parent:RefCell::new(Weak::new()),
+            son:RefCell::new(Vec::new())
+        });
+
+        // 父节点拥有子节点
+        parent.son.borrow_mut().push(Rc::clone(&son));
+        // 子节点通过Weak指向父节点
+        *son.parent.borrow_mut() = Rc::downgrade(&parent);
+
+        // 获取父节点
+        if let Some(p) = son.parent.borrow().upgrade() {
+            println!("父节点的值:{}",p.value);
+        };
+    }
+
+
+
+
+
+    pub fn five_main() {
+        five_1();
+        five_2();
+
+    }
+}
 
 
 
@@ -235,5 +331,7 @@ fn main() {
     one::one_main();
     two::two_main();
     three::three_main();
+    four::four_mian();
+    five::five_main();
 
 }
