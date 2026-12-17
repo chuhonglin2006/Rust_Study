@@ -3,7 +3,6 @@
 
 
 mod one {
-    /// 基本使用
     use thiserror::Error;
     use std::fs::File;
     use std::{fs, io};
@@ -15,7 +14,7 @@ mod one {
             #[error("发生了一个错误")] // 定义错误类型对应的显示信息
             SomeError,
 
-            // 元组变体 使用 0 如果希望错误信息中包含具体的错误数据
+            // 元组变体 使用 数字 如果希望错误信息中包含具体的错误数据
             #[error("学生:{0}年龄不合法,当前为:{1}")] // 如果需要多个字段就依次使用数字
             InvalidAge(String,u32),
 
