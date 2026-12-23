@@ -7,7 +7,7 @@ fn main() {
     // 没有条件，一直重复，直到遇到 break 才结束
     let mut count = 0; // 要修改的变量必须加 mut
     loop {
-        count += 1; // 等价于 count = count + 1（Rust 没有 ++）
+        count += 1; // 等价于 count = count + 1
         print!("{count} "); // print! 不换行，所以数字会连在一行
         if count == 5 {
             break;
@@ -17,7 +17,7 @@ fn main() {
     }
     println!(); // 输出一个换行：1 2 3 4 5
 
-    // 【补充】loop 是表达式，break 后面可以带值，作为整个 loop 的结果：
+    // loop 是表达式，break 后面可以带值，作为整个 loop 的结果：
     let mut n = 0;
     let found = loop {
         n += 1;
@@ -43,5 +43,5 @@ fn main() {
         // 如果希望包含 5，写成 0..=5
         print!("{index} ");
     }
-    println!(); // 【补充】加一个换行，让程序结束时终端光标回到新的一行
+    println!(); // 加一个换行，让程序结束时终端光标回到新的一行
 }

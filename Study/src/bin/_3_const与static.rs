@@ -53,11 +53,4 @@ fn main() {
     unsafe {
         SIZE += 1;
     }
-
-    // 实际开发中应尽量避免 static mut，需要可修改的全局计数器时，
-    // 推荐用原子类型（线程安全，且不需要 unsafe）：
-    use std::sync::atomic::{AtomicUsize, Ordering};
-    static COUNTER: AtomicUsize = AtomicUsize::new(0);
-    COUNTER.fetch_add(1, Ordering::SeqCst); // 原子地加 1
-    println!("{}", COUNTER.load(Ordering::SeqCst)); // 读取当前值，输出 1
 }
