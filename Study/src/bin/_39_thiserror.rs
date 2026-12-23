@@ -1,15 +1,29 @@
-/// thiserror库 : 帮我们更简单的规定错误类型 生成 Display Error等 trait
-
-
+// ============================================================================
+// 第 39 课：thiserror —— 更省事地定义错误类型
+// ============================================================================
+// 第 36 课里自定义错误要手写 Display 和 impl Error，thiserror 可以自动生成。
+//
+// 依赖（Cargo.toml）：thiserror = "2"
+//
+// 【常用属性】
+//   #[error("...")]        生成 Display 的内容，可以引用字段
+//   #[from]                自动实现 From，配合 ? 使用（同时也是 source）
+//   #[source]              标记底层原因
+//   #[error(transparent)]  直接转发内部错误的 Display 和 source
+//
+// 适合场景：写库，或调用者需要按错误种类分别处理。
 
 mod one {
-    use thiserror::Error;
+    use thiserror::Error; // Error 派生宏
     use std::fs::File;
     use std::{fs, io};
-    use std::error::Error;
+    use std::error::Error; // std 的 Error trait，调用 source() 时需要；和上面的派生宏同名但不冲突
 
+    // ------------------------------------------------------------------------
+    // 一、#[error] 定义错误信息
+    // ------------------------------------------------------------------------
     fn one_1() {
-        #[derive(Debug,Error)] // 省略手动编写Debug等相关实现
+        #[derive(Debug,Error)] // derive(Error) 自动生成 Display 和 Error 实现（Debug 由 derive(Debug) 生成）
         enum MyError {
             #[error("发生了一个错误")] // 定义错误类型对应的显示信息
             SomeError,
@@ -51,6 +65,9 @@ mod one {
     }
 
     fn one_2() {
+        // ------------------------------------------------------------------------
+        // 二、#[from] 自动转换
+        // ------------------------------------------------------------------------
         //  自动实现 From 配合 ?
 
         #[derive(Debug,Error)]
@@ -60,9 +77,9 @@ mod one {
         }
 
         fn use_app() -> Result<File,AppError> {
-            let file = File::open("1.txt")?;
+            let file = File::open("1.txt")?; // 打开失败时，? 通过 From 把 io::Error 转成 AppError::Io
 
-            // 操作文件返回Result如果遇到Err thiserror会自动生成From转换为AppError::Io(err)
+            // From 实现是 #[from] 在编译期生成的
 
             Ok(file)
         }
@@ -74,6 +91,9 @@ mod one {
     }
 
     fn one_3() {
+        // ------------------------------------------------------------------------
+        // 三、#[source] 保留错误原因
+        // ------------------------------------------------------------------------
         // source : 保留错误原因
         #[derive(Debug,Error)]
         enum AppError {
@@ -87,9 +107,8 @@ mod one {
             }
         }
 
-
         fn read_stu() -> Result<String,AppError> {
-            let content = fs::read_to_string("1.txt").map_err(
+            let content = fs::read_to_string("1.txt").map_err( // 这里没有 #[from]，所以要用 map_err 手动转换
                 |e| AppError::ReadStu {
                     error:e
                 })?;
@@ -102,17 +121,18 @@ mod one {
                 println!("外层错误:{e}");
 
                 // 获取底层错误
-                if let Some(error) = e.source() {
+                if let Some(error) = e.source() { // source() 返回 Option<&dyn Error>
                     println!("底层原因:{error}");
                 }
             }
         }
 
-
-
     }
 
     fn one_4() {
+        // ------------------------------------------------------------------------
+        // 四、transparent 透明错误
+        // ------------------------------------------------------------------------
         // 透明错误 : 直接将内部错误的 Display 信息和错误来源转发出去，不额外添加错误描述
         #[derive(Debug,Error)]
         enum AppError {
@@ -131,9 +151,7 @@ mod one {
         }
     }
 
-
-
-
+    // 本程序里 1.txt 不存在时，后三个例子都会走错误分支
     pub fn one_main() {
         one_1();
         one_2();
@@ -142,17 +160,6 @@ mod one {
 
     }
 }
-
-
-
-
-
-
-
-
-
-
-
 
 fn main() {
     one::one_main();
