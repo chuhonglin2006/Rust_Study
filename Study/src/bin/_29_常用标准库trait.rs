@@ -16,7 +16,6 @@
 //   方式一：#[derive(...)]  让编译器自动生成（最常用）
 //   方式二：impl Trait for 类型  手写，可以自定义规则
 
-
 mod clone {
     // ------------------------------------------------------------------------
     // 一、Clone
@@ -78,16 +77,16 @@ mod copy {
 
     // 自定义结构体实现copy
     #[derive(Clone, Copy)] // 表示让编译器自动为 Point 实现 Clone 和 Copy
-    // 但是结构体中的所有字段都必须实现 Copy 比如其中有一个字段是String 这样就会报错
+                           // 但是结构体中的所有字段都必须实现 Copy 比如其中有一个字段是String 这样就会报错
     struct Point {
-        x:i32,
-        y:i32
+        x: i32,
+        y: i32,
     }
     pub fn func_2_2() {
-        let p1 = Point {x:10,y:20};
+        let p1 = Point { x: 10, y: 20 };
         let p2 = p1; // Point 是 Copy 类型：这里复制了一份，p1 不会失效
-        println!("{} {}",p1.x,p1.y); // p1 仍然可用
-        println!("{} {}",p2.x,p2.y);
+        println!("{} {}", p1.x, p1.y); // p1 仍然可用
+        println!("{} {}", p2.x, p2.y);
         // 如果去掉 #[derive(Clone, Copy)]，上面访问 p1 就会报错：
         // borrow of moved value: `p1`（p1 的所有权已经移动给了 p2）
     }
@@ -124,8 +123,8 @@ mod partialeq {
         // 基本使用
         let a = 10;
         let b = 20;
-        println!("{}",a==b); // false
-        println!("{}",a!=b); // true
+        println!("{}", a == b); // false
+        println!("{}", a != b); // true
     }
 
     // 自定义结构体实现partialeq
@@ -134,8 +133,8 @@ mod partialeq {
     // derive 的规则：所有字段都相等，两个结构体才相等。
     // 因为下面选择手写 impl，所以这里的 derive 保持注释状态（两者不能同时存在，否则冲突）。
     struct Student {
-        _name:String, // 字段名前加 _ 是告诉编译器"这个字段没用到，别警告"
-        age:u32
+        _name: String, // 字段名前加 _ 是告诉编译器"这个字段没用到，别警告"
+        age: u32,
     }
 
     // 如果不想使用所有字段 那么可以自定义比较规则、
@@ -149,9 +148,18 @@ mod partialeq {
         // 实际开发中，相等的含义最好符合直觉，否则容易引发 bug。
     }
     pub fn func_3() {
-        let s1 = Student { _name: String::from("张三"), age: 18 };
-        let s2 = Student { _name: String::from("李四"), age: 20 };
-        let s3 = Student { _name: String::from("王五"), age: 18 };
+        let s1 = Student {
+            _name: String::from("张三"),
+            age: 18,
+        };
+        let s2 = Student {
+            _name: String::from("李四"),
+            age: 20,
+        };
+        let s3 = Student {
+            _name: String::from("王五"),
+            age: 18,
+        };
         println!("{}", s1 == s2); // 18 vs 20 → false
         println!("{}", s1 == s3); // 18 vs 18 → true（虽然名字不同，但按我们的规则只比年龄）
     }
@@ -187,11 +195,11 @@ mod partialord {
         println!("{:?}", a.partial_cmp(&b)); // Some(Less)    10 < 20
         println!("{:?}", b.partial_cmp(&a)); // Some(Greater) 20 > 10
         println!("{:?}", a.partial_cmp(&a)); // Some(Equal)   10 == 10
-        // partial_cmp() 返回的是Option<Ordering> 所以需要Some对比较结果进行包装
-        // 更准确的说法：partial_cmp 本身返回的就是 Option<Ordering>，
-        // 能比较出结果时是 Some(Ordering)，所以打印出来带着 Some(...)；
-        // 不是我们"需要"去包装它。
-        // 另外 {:?} 是 Debug 格式输出，用来打印枚举这类没有默认显示格式的值。
+                                             // partial_cmp() 返回的是Option<Ordering> 所以需要Some对比较结果进行包装
+                                             // 更准确的说法：partial_cmp 本身返回的就是 Option<Ordering>，
+                                             // 能比较出结果时是 Some(Ordering)，所以打印出来带着 Some(...)；
+                                             // 不是我们"需要"去包装它。
+                                             // 另外 {:?} 是 Debug 格式输出，用来打印枚举这类没有默认显示格式的值。
     }
 
     // PartialOrd 的运算符
@@ -205,10 +213,10 @@ mod partialord {
         // 比如浮点数中的NaN
         let a = f64::NAN; // NaN = Not a Number，比如 0.0/0.0 的结果
         let b = 10.0;
-        println!("{:?}",a.partial_cmp(&b)); // None
-        // NaN 表示非数字 NaN 与任何值比较大小都无法得到有效结果，甚至 NaN 与自身也不相等
-        // 这就是 f64 只实现了 PartialOrd 而没有实现 Ord 的原因：
-        // 存在"无法比较"的情况，就不是"完整"的排序。
+        println!("{:?}", a.partial_cmp(&b)); // None
+                                             // NaN 表示非数字 NaN 与任何值比较大小都无法得到有效结果，甚至 NaN 与自身也不相等
+                                             // 这就是 f64 只实现了 PartialOrd 而没有实现 Ord 的原因：
+                                             // 存在"无法比较"的情况，就不是"完整"的排序。
     }
 }
 
@@ -235,24 +243,24 @@ mod ord {
         // 基本使用
         let a = 10;
         let b = 20;
-        println!("{:?}",a.cmp(&b)); // Ord提供的比较方法，输出 Less
+        println!("{:?}", a.cmp(&b)); // Ord提供的比较方法，输出 Less
     }
 
     // 自定义结构体排序
     #[derive(PartialEq, Eq, PartialOrd, Ord)]
     // 四个 trait 要一起派生：因为 Ord 依赖 Eq 和 PartialOrd，PartialOrd 又依赖 PartialEq
     struct Student {
-        age:u32,
-        score:u32
+        age: u32,
+        score: u32,
     }
     pub fn func_5_5() {
-        let s1 = Student {age:18,score:90};
-        let s2 = Student {age:20,score:80};
-        println!("{}",s1 < s2); // true：先比 age，18 < 20，直接得出结果
-        // 当使用 derive 自动实现 Ord 时，结构体默认按照字段声明顺序进行字典序比较
-        // 先比较 age  如果 age 相同，再比较 score
-        // 也可以使用impl 重写 自定义比较规则
-        // 所以字段的声明顺序很重要：调换 age 和 score 的位置，比较结果就可能不同。
+        let s1 = Student { age: 18, score: 90 };
+        let s2 = Student { age: 20, score: 80 };
+        println!("{}", s1 < s2); // true：先比 age，18 < 20，直接得出结果
+                                 // 当使用 derive 自动实现 Ord 时，结构体默认按照字段声明顺序进行字典序比较
+                                 // 先比较 age  如果 age 相同，再比较 score
+                                 // 也可以使用impl 重写 自定义比较规则
+                                 // 所以字段的声明顺序很重要：调换 age 和 score 的位置，比较结果就可能不同。
     }
 }
 
@@ -264,11 +272,11 @@ mod default {
 
     pub fn func_6() {
         // 使用default
-        let a: i32 = Default::default();    // 0
+        let a: i32 = Default::default(); // 0
         let b: String = Default::default(); // ""（空字符串）
-        let c: bool = Default::default();   // false
-        // Default::default() 本身不知道要创建什么类型，
-        // 编译器靠左边的类型标注（: i32 等）来推断。
+        let c: bool = Default::default(); // false
+                                          // Default::default() 本身不知道要创建什么类型，
+                                          // 编译器靠左边的类型标注（: i32 等）来推断。
         println!("{a} {b} {c}");
     }
     // 常见类型的默认值
@@ -288,9 +296,9 @@ mod default {
     // 前提：所有字段的类型都必须实现了 Default。
     // 下面选择手写 impl，所以 derive 保持注释（两者同时存在会冲突）。
     struct Student {
-        name:String,
-        age:u32,
-        score:f64
+        name: String,
+        age: u32,
+        score: f64,
     }
     // 自定义default 有时候我们不希望使用 Rust 自动生成的默认值
     // 例如，我们希望学生默认年龄为 18 岁
@@ -298,22 +306,21 @@ mod default {
         fn default() -> Self {
             // 返回一个 Self（也就是 Student），不需要参数
             Self {
-                name:String::from("未命名"),
-                age:18,
-                score:0.0
+                name: String::from("未命名"),
+                age: 18,
+                score: 0.0,
             }
         }
     }
     pub fn func_6_6() {
         let s = Student::default(); // 调用上面自定义的 default
         println!("姓名：{}", s.name); // 未命名
-        println!("年龄：{}", s.age);  // 18
+        println!("年龄：{}", s.age); // 18
         println!("分数：{}", s.score); // 0
-
 
         // 结构体更新语法与default
         let ss = Student {
-            name:String::from("张三"),
+            name: String::from("张三"),
             ..Default::default()
         };
         // ..Default::default() 表示 没用手动指定的字段 全部使用默认值
@@ -322,7 +329,7 @@ mod default {
         // 所以 age = 18，score = 0.0。
         // 写法 ..Default::default() 必须放在字段列表的最后。
         println!("姓名：{}", ss.name); // 张三
-        println!("年龄：{}", ss.age);  // 18
+        println!("年龄：{}", ss.age); // 18
         println!("分数：{}", ss.score); // 0
     }
 }
@@ -332,19 +339,17 @@ mod form_and_into {
     // 七、From 与 Into
     // ------------------------------------------------------------------------
     // from与into长用于不同类型之间的转换
-    // 笔误提醒："长用于"应为"常用于"。
-    // 另外，模块名 form_and_into 应该是 from_and_into（from 拼成了 form），
     // 只是模块名，不影响运行；改名时记得同步改 main 里的调用。
 
     // 1.from : 表示某个类型可以从另一个类型转换而来
     pub fn from() {
-        let a:String = String::from("Rust");
+        let a: String = String::from("Rust");
         // 使用String的from实现 将字符串字面量转换为String
         // 即：&str → String（相当于 impl From<&str> for String）
         println!("{a}");
 
-        let a:i32 = 100; // 这里用同名变量重新声明（变量遮蔽 shadowing），原来的 a 被覆盖
-        let b:i64 = i64::from(a);
+        let a: i32 = 100; // 这里用同名变量重新声明（变量遮蔽 shadowing），原来的 a 被覆盖
+        let b: i64 = i64::from(a);
         // i32 → i64：从小范围转到大范围，不会丢失数据，所以标准库提供了 From。
         // 反过来 i64 → i32 可能溢出，所以没有 From，需要用 TryFrom（会返回 Result）。
         println!("{b}");
@@ -352,10 +357,10 @@ mod form_and_into {
 
     // 2.into : into与from相反 表示把某个类型转换为目标类型
     pub fn into() {
-        let a:i32 = 100;
-        let b:i64 = a.into(); // 表示把a转换为目标类型 如果没有明确的目标类型，可能就会出现类型推断错误
-        // 这里目标类型由左边的 `b:i64` 告诉编译器。
-        // 没有类型标注时，一个源类型可能能转成多种类型，编译器就无法决定。
+        let a: i32 = 100;
+        let b: i64 = a.into(); // 表示把a转换为目标类型 如果没有明确的目标类型，可能就会出现类型推断错误
+                               // 这里目标类型由左边的 `b:i64` 告诉编译器。
+                               // 没有类型标注时，一个源类型可能能转成多种类型，编译器就无法决定。
         println!("{b}");
     }
 
@@ -363,19 +368,19 @@ mod form_and_into {
     // 即：impl From<A> for B  →  自动得到  A.into() → B
     // 标准库里有一个通用实现：impl<T, U: From<T>> Into<U> for T，这就是"自动提供"的来源。
     struct Student {
-        age:u32
+        age: u32,
     }
     impl From<u32> for Student {
         // 表示：Student 可以从 u32 转换而来
         fn from(age: u32) -> Self {
             Self {
-                age // 字段名和变量名相同，可以简写（字段初始化简写）
+                age, // 字段名和变量名相同，可以简写（字段初始化简写）
             }
         }
     }
     pub fn func_7() {
         let s1 = Student::from(18); // 使用from：写法更直观，明确指出了目标类型
-        let s2:Student = 20u32.into();
+        let s2: Student = 20u32.into();
         // 使用into：20u32 是 u32 类型，目标类型由 `s2:Student` 指定，
         // 所以会调用上面实现的 from。
         println!("{}", s1.age);
@@ -396,18 +401,18 @@ mod form_and_into {
 // ----------------------------------------------------------------------------
 
 fn main() {
-    clone::func_1();             // 演示：clone 克隆 String
-    copy::func_2();              // 演示：i32 的自动复制
-    copy::func_2_2();            // 演示：自定义 Copy 结构体
-    partialeq::base_use();       // 演示：== 与 !=
-    partialeq::func_3();         // 演示：自定义相等规则（只比年龄）
-    partialord::base_use();      // 演示：partial_cmp 的三种结果
-    partialord::func_4();        // 演示：NaN 无法比较
-    ord::func_5();               // 演示：cmp
-    ord::func_5_5();             // 演示：derive Ord 的字典序比较
-    default::func_6();           // 演示：基本类型的默认值
-    default::func_6_6();         // 演示：自定义 Default 与结构体更新语法
-    form_and_into::from();       // 演示：From
-    form_and_into::into();       // 演示：Into
-    form_and_into::func_7();     // 演示：自定义 From 并使用 into
+    clone::func_1(); // 演示：clone 克隆 String
+    copy::func_2(); // 演示：i32 的自动复制
+    copy::func_2_2(); // 演示：自定义 Copy 结构体
+    partialeq::base_use(); // 演示：== 与 !=
+    partialeq::func_3(); // 演示：自定义相等规则（只比年龄）
+    partialord::base_use(); // 演示：partial_cmp 的三种结果
+    partialord::func_4(); // 演示：NaN 无法比较
+    ord::func_5(); // 演示：cmp
+    ord::func_5_5(); // 演示：derive Ord 的字典序比较
+    default::func_6(); // 演示：基本类型的默认值
+    default::func_6_6(); // 演示：自定义 Default 与结构体更新语法
+    form_and_into::from(); // 演示：From
+    form_and_into::into(); // 演示：Into
+    form_and_into::func_7(); // 演示：自定义 From 并使用 into
 }

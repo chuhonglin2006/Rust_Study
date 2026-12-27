@@ -74,27 +74,27 @@ fn main() {
     let q: i32 = -10;
     let uq: u32 = q as u32;
     println!("{uq}"); // 结果是 4294967286。as 不会检查负数是否适合 u32，而是直接按位模式重新解释
-    // 结论：as 不会帮你检查整数转换是否安全！
+                      // 结论：as 不会帮你检查整数转换是否安全！
 
     // 浮点数 -> 整数
     let fa: f64 = 3.99;
     let ia: i32 = fa as i32; // 重新声明了 ia
     println!("{ia}"); // 结果是 3。这里不是四舍五入，而是直接截断小数部分
-    // 补充：如果浮点数超出整数范围，as 会"饱和"到最大/最小值；NaN 会变成 0
+                      // 补充：如果浮点数超出整数范围，as 会"饱和"到最大/最小值；NaN 会变成 0
 
     // 整数 -> 浮点数
     let aa: i32 = 100;
     let fbb = aa as f64;
     println!("{fbb}"); // 输出 100
-    // 如果整数非常大，转换成浮点数可能会丢失精度
+                       // 如果整数非常大，转换成浮点数可能会丢失精度
 
     // ---------- as 和 TryFrom 的区别 ----------
     // as 只管转换，不管对错。如果需要"安全"的转换，用 TryFrom（try_from）
     let r: i32 = 300;
     let ur = i8::try_from(r);
     println!("{:?}", ur); // 返回 Result 类型：Ok(value) 表示转换成功，Err(error) 表示转换失败
-    // 这里 300 放不进 i8，所以输出 Err(TryFromIntError(()))
-    // {:?} 是 Debug 格式输出，适合打印 Option / Result 等"调试用"的内容
+                          // 这里 300 放不进 i8，所以输出 Err(TryFromIntError(()))
+                          // {:?} 是 Debug 格式输出，适合打印 Option / Result 等"调试用"的内容
 
     // ---------- 整数溢出 ----------
     // 溢出：一个整数的运算结果超出了该类型能表示的范围
@@ -117,7 +117,7 @@ fn main() {
     let number_2: u8 = 255;
     let number_3 = number_2.saturating_add(1);
     println!("{number_3}"); // 255
-    // 还有 wrapping_add：明确要求"回绕"（255+1=0），不会 panic
+                            // 还有 wrapping_add：明确要求"回绕"（255+1=0），不会 panic
 
     // ---------- 复合类型 ----------
 

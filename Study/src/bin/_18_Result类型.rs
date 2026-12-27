@@ -63,7 +63,7 @@ fn main() {
     println!("{}", r.is_ok()); // true
     println!("{}", r.is_err()); // false
     println!("{}", r.is_ok_and(|n| n > 10)); // false：成功，并且值大于 10 才为 true
-    // 注意：is_ok_and 会消耗 r（拿走所有权），所以它必须放在对 r 的最后一次使用上
+                                             // 注意：is_ok_and 会消耗 r（拿走所有权），所以它必须放在对 r 的最后一次使用上
 
     // ---------- map：转换成功的值 ----------
     let x = "5".parse::<i32>().map(|n| n * 2);

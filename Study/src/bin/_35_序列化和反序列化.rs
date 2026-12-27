@@ -23,15 +23,15 @@ mod one {
 
         #[derive(Serialize)] // 当我们给结构体添加了 Serialize 编译器会自动为这个结构体实现 Serialize的 Trait
         struct Student {
-            name:String,
-            age:u32,
-            score:f64
+            name: String,
+            age: u32,
+            score: f64,
         }
 
         let stu = Student {
             name: String::from("张三"),
-            age:20,
-            score:95.0
+            age: 20,
+            score: 95.0,
         };
 
         let json = serde_json::to_string_pretty(&stu).unwrap(); // 将结构体转为 Json
@@ -49,7 +49,7 @@ mod one {
         // 二、反序列化
         // ------------------------------------------------------------------------
         // 反序列化
-        #[derive(Debug,Deserialize)] // 让Student具备反序列化的能力
+        #[derive(Debug, Deserialize)] // 让Student具备反序列化的能力
         struct Student {
             name: String,
             age: u32,
@@ -64,15 +64,14 @@ mod one {
 
         // 缺少字段、类型对不上、JSON 格式错误都会返回 Err
         // 多出来的未知字段默认忽略
-        let stu:Student = serde_json::from_str(json).unwrap(); // 将Json字符串解析为 Rust数据
-        println!("{:?}",stu);
+        let stu: Student = serde_json::from_str(json).unwrap(); // 将Json字符串解析为 Rust数据
+        println!("{:?}", stu);
     }
 
     pub fn one_main() {
         one_1();
         one_2();
     }
-
 }
 
 mod two {
@@ -80,42 +79,38 @@ mod two {
     // 三、练习：保存到文件再读回来
     // ------------------------------------------------------------------------
     /// 序列化与反序列化的练习
-    use serde::{Serialize,Deserialize};
+    use serde::{Deserialize, Serialize};
     use serde_json;
     use std::fs;
 
-    #[derive(Debug,Serialize,Deserialize)]
+    #[derive(Debug, Serialize, Deserialize)]
     struct Student {
-        name:String,
-        age:u32,
-        score:f64
+        name: String,
+        age: u32,
+        score: f64,
     }
 
-    fn write_info(name:String,age:u32,score:f64) -> Result<(),Box<dyn std::error::Error>> { // Box<dyn Error> 让序列化错误和文件错误都能用 ? 返回
-        use Student; // 这一行可以省略：Student 在当前模块中本来就可见
-        let stu = Student {
-            name,age,score
-        };
+    fn write_info(name: String, age: u32, score: f64) -> Result<(), Box<dyn std::error::Error>> {
+        // Box<dyn Error> 让序列化错误和文件错误都能用 ? 返回
+        let stu = Student { name, age, score };
 
         // 序列化
         let json = serde_json::to_string_pretty(&stu)?;
 
         // 保存到文件
-        fs::write("_35_info.json",&json)?; // 会覆盖原有文件
+        fs::write("_35_info.json", &json)?; // 会覆盖原有文件
 
         println!("保存成功:{json}");
         Ok(())
     }
 
-    fn read_info() -> Result<(),Box<dyn std::error::Error>> {
-        use Student; // 同上，可以省略
-
+    fn read_info() -> Result<(), Box<dyn std::error::Error>> {
         // 读取文件
         let content = fs::read_to_string("_35_info.json")?;
 
         // 反序列化
-        let info:Student = serde_json::from_str(&content)?;
-        println!("name:{} age:{} score:{}",info.name,info.age,info.score); // score 是 90.0，用 {} 打印时显示为 90
+        let info: Student = serde_json::from_str(&content)?;
+        println!("name:{} age:{} score:{}", info.name, info.age, info.score); // score 是 90.0，用 {} 打印时显示为 90
         Ok(())
     }
 

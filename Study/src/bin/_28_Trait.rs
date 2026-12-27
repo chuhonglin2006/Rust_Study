@@ -35,8 +35,12 @@ mod trait_1 {
     }
 
     pub fn func_1() {
-        let stu = Student { name: String::from("小明") };
-        let tea = Teacher { name: String::from("小红") };
+        let stu = Student {
+            name: String::from("小明"),
+        };
+        let tea = Teacher {
+            name: String::from("小红"),
+        };
         stu.intro1(); // 同一个方法名，不同类型有不同的行为
         tea.intro1();
     }
@@ -66,8 +70,12 @@ mod trait_2 {
         person.intro2();
     }
     pub fn func_2() {
-        let stu = Student { name: String::from("小明") };
-        let tea = Teacher { name: String::from("小红") };
+        let stu = Student {
+            name: String::from("小明"),
+        };
+        let tea = Teacher {
+            name: String::from("小红"),
+        };
         intro2_person(stu); // 注意：这里是按值传入，stu 的所有权被移进函数，之后不能再用
         intro2_person(tea);
         // 如果想传入后还能继续用，可以把参数改成引用：fn intro2_person<T: Intro2>(person: &T)
@@ -104,8 +112,12 @@ mod trait_3 {
     }
 
     pub(crate) fn func_3() {
-        let a = Student { name: String::from("小明") };
-        let b = Teacher { name: String::from("小红") };
+        let a = Student {
+            name: String::from("小明"),
+        };
+        let b = Teacher {
+            name: String::from("小红"),
+        };
         a.intro3(); // 大家好:小明
         b.intro3(); // 大家好:小红
     }
@@ -132,7 +144,9 @@ mod trait_4 {
     }
 
     pub fn func_4() {
-        intro4_person(Student { name: String::from("小明") });
+        intro4_person(Student {
+            name: String::from("小明"),
+        });
     }
 }
 

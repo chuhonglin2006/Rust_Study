@@ -25,8 +25,8 @@ mod one {
         // Box 将数据存储在堆（Heap）上，而不是直接存储在栈（Stack）上
 
         let mut num = Box::new(100); // 创建一个智能指针 通常拥有它所指向的数据 并负责管理相关资源
-        println!("{num}");  // Box<T> 自己实现了 Display
-        println!("{}",*num); // 手动解引用
+        println!("{num}"); // Box<T> 自己实现了 Display
+        println!("{}", *num); // 手动解引用
 
         // 修改数据
         *num = 10;
@@ -34,25 +34,25 @@ mod one {
 
         // Box<T> 遵循 Rust 的所有权规则
         let a = num; // 所有权转移给 a（移动的是指针，堆上的数据不动）
-        // println!("{num}"); // num已经失去所有权了
+                     // println!("{num}"); // num已经失去所有权了
         println!("{a}");
     }
 
     fn one_2() {
         // Box与 递归数据结构
         #[allow(dead_code)] // 消除警告
-        enum List { // 定义一个链表
+        enum List {
+            // 定义一个链表
             Cons(i32, Box<List>), // Cons 是一个节点：i32 是数据，Box<List> 指向下一个节点
-            Nil
-        // Rust 在编译时需要确认每种类型大小 List中直接包含另一个List 那么编译器无法确认需要多大的内存
-            // 用 Box 包起来后，这个字段只是一个固定大小的指针，大小就能确定了
+            Nil, // Rust 在编译时需要确认每种类型大小 List中直接包含另一个List 那么编译器无法确认需要多大的内存
+                 // 用 Box 包起来后，这个字段只是一个固定大小的指针，大小就能确定了
         }
         let _list = List::Cons(
-            10,Box::new(List::Cons(
-                20,Box::new(List::Cons(
-                    30,Box::new(List::Nil)
-                ))
-            ))
+            10,
+            Box::new(List::Cons(
+                20,
+                Box::new(List::Cons(30, Box::new(List::Nil))),
+            )),
         );
     }
 
@@ -63,8 +63,8 @@ mod one {
         // Deref Trait : 自定义解引用行为
         struct MyBox<T>(T); // 仿照 Box 写的元组结构体（注意：它的数据并不在堆上）
 
-        impl <T> MyBox<T> {
-            fn new(value:T) -> MyBox<T> {
+        impl<T> MyBox<T> {
+            fn new(value: T) -> MyBox<T> {
                 MyBox(value)
             }
         }
@@ -78,7 +78,7 @@ mod one {
         }
 
         let a = MyBox::new(10);
-        println!("{}",*a); // *a 实际相当于 *(a.deref())
+        println!("{}", *a); // *a 实际相当于 *(a.deref())
     }
 
     fn one_4() {
@@ -87,17 +87,17 @@ mod one {
         // ------------------------------------------------------------------------
         // Drop Trait : 自定义清理行为
         struct Student {
-            name:String
+            name: String,
         }
 
         impl Drop for Student {
             fn drop(&mut self) {
-                println!("学生{}的资源正在释放",self.name);
+                println!("学生{}的资源正在释放", self.name);
             }
         }
 
         let _a = Student {
-            name:String::from("张三")
+            name: String::from("张三"),
         };
         println!("运行中");
         // 当 a 离开这个函数的作用域时 Rust会自动调用 drop 释放资源
@@ -105,21 +105,20 @@ mod one {
         // 手动释放
         use std::mem::drop; // drop 默认就在作用域里，这行 use 可以省略
         let b = Student {
-            name:String::from("李四")
+            name: String::from("李四"),
         };
         println!("开始");
         drop(b);
         // drop(b) 把 b 的所有权移进函数，使它提前释放，之后不能再使用 b
         println!("结束");
     }
-// 所以输出顺序是：李四在"结束"之前释放，张三到函数末尾才释放
+    // 所以输出顺序是：李四在"结束"之前释放，张三到函数末尾才释放
 
     pub fn one_main() {
         one_1();
         one_2();
         one_3();
         one_4();
-
     }
 }
 
@@ -144,13 +143,13 @@ mod two {
         println!("{a} {b} {c}");
 
         // 查看Rc的引用计数器
-        println!("{}",Rc::strong_count(&a));
+        println!("{}", Rc::strong_count(&a));
 
         let num_1 = Rc::new(10);
-        println!("{}",Rc::strong_count(&num_1)); // 1
+        println!("{}", Rc::strong_count(&num_1)); // 1
 
         let num_2 = Rc::clone(&num_1);
-        println!("{}",Rc::strong_count(&num_1)); // 2
+        println!("{}", Rc::strong_count(&num_1)); // 2
         drop(num_2); // 销毁 num_2 计数器 -1
 
         // 强引用计数归零时，Rc 才会释放内部数据
@@ -179,7 +178,7 @@ mod three {
 
         // 获取可变借用
         *a.borrow_mut() = 20; // a未声明mut 但是RefCell将借用规则的检查从编译阶段转移到了运行阶段
-        println!("{}",a.borrow());
+        println!("{}", a.borrow());
 
         // borrow()    获取不可变借用    Ref<T>
         // borrow_mut()    获取可变借用    RefMut<T>
@@ -196,7 +195,7 @@ mod three {
             let mut h = hello.borrow_mut(); // 这里获取了一个可变借用
             h.push_str("Tom"); // 修改了这个可变借用 当 h 离开作用域时 可变借用结束 才能调用 borrow
         }
-        println!("{}",hello.borrow());
+        println!("{}", hello.borrow());
         // 不加花括号也能通过编译，但运行时会 panic：可变借用还没结束就又做不可变借用
         // RefCell 并不是取消了 Rust 的借用规则，而是把检查时间从编译时转移到了运行时
     }
@@ -207,7 +206,8 @@ mod three {
 
         let _b = a.borrow(); // 持有一个不可变借用
 
-        match a.try_borrow_mut() { // 此时借可变的会失败，返回 Err 而不是 panic
+        match a.try_borrow_mut() {
+            // 此时借可变的会失败，返回 Err 而不是 panic
             Ok(mut value) => {
                 *value = 200;
             }
@@ -236,8 +236,8 @@ mod three {
         *b.borrow_mut() = 200;
         // 通过c修改数据
         *c.borrow_mut() += 10; // 在 200 的基础上 +10
-        // 通过a查看数据
-        println!("{}",a.borrow()); // 打印 210：a、b、c 看到的是同一份数据
+                               // 通过a查看数据
+        println!("{}", a.borrow()); // 打印 210：a、b、c 看到的是同一份数据
     }
 
     pub fn three_main() {
@@ -256,9 +256,9 @@ mod four {
     // ------------------------------------------------------------------------
     fn four_1() {
         let a = Cell::new(100);
-        println!("{}",a.get()); // 获取内部的值
+        println!("{}", a.get()); // 获取内部的值
         a.set(200); // 替换内部的值
-        println!("{}",a.get());
+        println!("{}", a.get());
         // get() 要求内部类型实现 Copy；set() / replace() 则没有这个要求
     }
     //Cell 和 RefCell 的区别
@@ -269,7 +269,6 @@ mod four {
     // 是否可能因借用冲突 panic	不会	           会
     pub fn four_mian() {
         four_1();
-
     }
 }
 
@@ -290,13 +289,14 @@ mod five {
         let a = Rc::new(100);
 
         // 创建弱引用
-        let b:Weak<i32> = Rc::downgrade(&a); // downgrade：由 Rc 生成 Weak，弱引用计数 +1
+        let b: Weak<i32> = Rc::downgrade(&a); // downgrade：由 Rc 生成 Weak，弱引用计数 +1
 
-        println!("强引用:{}",Rc::strong_count(&a));
-        println!("弱引用:{}",Rc::weak_count(&a));
+        println!("强引用:{}", Rc::strong_count(&a));
+        println!("弱引用:{}", Rc::weak_count(&a));
 
         // 升级 Weak 能访问内部数据
-        if let Some(c) = b.upgrade() { // 数据已经被释放时，upgrade() 返回 None
+        if let Some(c) = b.upgrade() {
+            // 数据已经被释放时，upgrade() 返回 None
             // b.upgrade() : 尝试将弱引用升级为强引用 返回 Option<Rc<T>>
             println!("数据:{c}");
         }
@@ -315,20 +315,20 @@ mod five {
             // 父节点 : 使用弱引用
             parent: RefCell<Weak<Node>>,
             // 子节点 : 使用强引用
-            son: RefCell<Vec<Rc<Node>>>
+            son: RefCell<Vec<Rc<Node>>>,
         }
 
         // 创建父节点
         let parent = Rc::new(Node {
-            value:1,
-            parent:RefCell::new(Weak::new()),
-            son:RefCell::new(Vec::new())
+            value: 1,
+            parent: RefCell::new(Weak::new()),
+            son: RefCell::new(Vec::new()),
         });
         // 创建子节点
         let son = Rc::new(Node {
-            value:2,
-            parent:RefCell::new(Weak::new()),
-            son:RefCell::new(Vec::new())
+            value: 2,
+            parent: RefCell::new(Weak::new()),
+            son: RefCell::new(Vec::new()),
         });
 
         // 父节点拥有子节点
@@ -337,15 +337,15 @@ mod five {
         *son.parent.borrow_mut() = Rc::downgrade(&parent);
 
         // 获取父节点
-        if let Some(p) = son.parent.borrow().upgrade() { // upgrade 成功说明父节点还活着
-            println!("父节点的值:{}",p.value);
+        if let Some(p) = son.parent.borrow().upgrade() {
+            // upgrade 成功说明父节点还活着
+            println!("父节点的值:{}", p.value);
         };
     }
 
     pub fn five_main() {
         five_1();
         five_2();
-
     }
 }
 
@@ -355,5 +355,4 @@ fn main() {
     three::three_main();
     four::four_mian();
     five::five_main();
-
 }

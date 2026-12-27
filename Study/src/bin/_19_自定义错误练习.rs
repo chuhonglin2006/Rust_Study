@@ -32,9 +32,17 @@ impl fmt::Display for ScoreError {
 fn check_score(score: i32) -> Result<i32, ScoreError> {
     if score < 0 {
         // 字段名和变量名相同时可以简写：score 等价于 score: score
-        Err(ScoreError::TooSmall { score, min: 0, max: 100 })
+        Err(ScoreError::TooSmall {
+            score,
+            min: 0,
+            max: 100,
+        })
     } else if score > 100 {
-        Err(ScoreError::TooLarge { score, min: 0, max: 100 })
+        Err(ScoreError::TooLarge {
+            score,
+            min: 0,
+            max: 100,
+        })
     } else {
         Ok(score)
     }

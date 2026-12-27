@@ -25,7 +25,7 @@ fn main() {
     // ---------- 判断元素是否存在 ----------
     println!("{}", set.contains(&10)); // true。传入的是元素的"引用"
     println!("{}", set.contains(&90)); // false
-    // HashSet 没有 value，所以不能像 HashMap 那样"通过键取值"，只能判断存不存在
+                                       // HashSet 没有 value，所以不能像 HashMap 那样"通过键取值"，只能判断存不存在
 
     // ---------- 删除元素 ----------
     let result = set.remove(&10);
@@ -44,11 +44,11 @@ fn main() {
     let mut inter: Vec<_> = a.intersection(&b).collect();
     inter.sort();
     println!("交集:{:?}", inter); // [2, 3]
-    // 并集：两边所有的元素（去重）
+                                  // 并集：两边所有的元素（去重）
     let mut uni: Vec<_> = a.union(&b).collect();
     uni.sort();
     println!("并集:{:?}", uni); // [1, 2, 3, 4]
-    // 差集：在 a 中、但不在 b 中的元素
+                                // 差集：在 a 中、但不在 b 中的元素
     let mut diff: Vec<_> = a.difference(&b).collect();
     diff.sort();
     println!("差集:{:?}", diff); // [1]

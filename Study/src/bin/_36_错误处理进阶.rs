@@ -28,14 +28,15 @@ mod one {
     fn one_2() {
         // Box 可以存储自定义结构体
         struct Stu {
-            name:String,
-            age:u32
+            name: String,
+            age: u32,
         }
-        let stu = Box::new(Stu { // 表示指向堆上Stu数据的智能指针
-            name:String::from("张三"),
-            age:20
+        let stu = Box::new(Stu {
+            // 表示指向堆上Stu数据的智能指针
+            name: String::from("张三"),
+            age: 20,
         });
-        println!("{} {}",stu.name,stu.age); // 访问字段时会自动解引用
+        println!("{} {}", stu.name, stu.age); // 访问字段时会自动解引用
     }
 
     fn one_3() {
@@ -61,10 +62,12 @@ mod one {
         }
         // 如果想让一个参数既能接收 Dog 也能接收 Cat，可以使用 trait object
 
-        fn make_sound(animal:&dyn Animal) { // &dyn Animal：某个实现了 Animal 的类型的引用，不关心具体是哪种
+        fn make_sound(animal: &dyn Animal) {
+            // &dyn Animal：某个实现了 Animal 的类型的引用，不关心具体是哪种
             animal.speak();
         }
-        let d = Dog; let c = Cat;
+        let d = Dog;
+        let c = Cat;
 
         make_sound(&d);
         make_sound(&c);
@@ -82,45 +85,42 @@ mod one {
         one_1();
         one_2();
         one_3();
-
     }
 }
 
 mod two {
     use std::error::Error;
+    use std::fmt;
+    use std::fmt::Formatter;
     use std::fs::File;
     use std::io;
     use std::io::Read;
-    use std::fmt;
-    use std::fmt::Formatter;
 
     // ------------------------------------------------------------------------
     // 三、Box<dyn Error> 的使用
     // ------------------------------------------------------------------------
     /// Box<dyn Error>的使用
-    fn two_1() -> Result<(),Box<dyn Error>> {
+    fn two_1() -> Result<(), Box<dyn Error>> {
         Ok(())
         // 这个函数可能执行成功 也可能失败 成功返回Ok(()) 失败返回Err(...) 错误可以是任意实现了 Error trait的类型
     }
 
     // 这个函数里有两种错误，都靠 ? 自动转换
-    fn two_2() -> Result<i32,Box<dyn Error>> {
+    fn two_2() -> Result<i32, Box<dyn Error>> {
         // 完整示例
 
         // 1.打开文件 可能产生 std::io::Error
-        let mut file = File::open("hello.txt")?; // 读取第 31 课生成的 hello.txt
+        let mut file = File::open("hello.txt")?;
         // 2.创建字符串
         let mut content = String::new();
         // 3.读取内容 可能产生 std::io::Error
         file.read_to_string(&mut content)?;
         // 4.将字符串转为i32 可能产生 std::num::ParseIntError
-        let number:i32 = content.trim().parse()?;
+        let number: i32 = content.trim().parse()?;
         // 5.返回结果
         Ok(number)
     }
 
-    // 如果 hello.txt 还是第 31 课最后写入的 1~1000，这里会解析失败：
-    // 错误:invalid digit found in string；文件不存在则是 io 错误
     fn two_2_main() {
         match two_2() {
             Ok(number) => {
@@ -135,11 +135,9 @@ mod two {
     // ------------------------------------------------------------------------
     // 四、手动创建
     // ------------------------------------------------------------------------
-    fn two_3() -> Result<(),Box<dyn Error>> {
+    fn two_3() -> Result<(), Box<dyn Error>> {
         // 手动创建 Box<dyn Error>
-        let err = io::Error::new(
-            io::ErrorKind::NotFound,"找不到指定的数据"
-        );
+        let err = io::Error::new(io::ErrorKind::NotFound, "找不到指定的数据");
         // 将具体错误装进Box
         Err(Box::new(err)) // 返回类型是 Box<dyn Error>，这里自动把 Box<io::Error> 转换过去
     }
@@ -158,23 +156,24 @@ mod two {
         #[derive(Debug)]
         enum AgeError {
             TooYoung,
-            TooOld
+            TooOld,
         }
 
         // 实现 Display：决定 {e} 打印什么
         impl fmt::Display for AgeError {
             fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
                 match self {
-                    AgeError::TooYoung => write!(f,"年龄太小"),
-                    AgeError::TooOld => write!(f,"年龄太大")
+                    AgeError::TooYoung => write!(f, "年龄太小"),
+                    AgeError::TooOld => write!(f, "年龄太大"),
                 }
             }
         }
         impl Error for AgeError {} // Debug + Display 都有了，空实现即可
-        fn check_age(age:u32) -> Result<(),Box<dyn Error>> {
+
+        fn check_age(age: u32) -> Result<(), Box<dyn Error>> {
             if age < 18 {
                 return Err(Box::new(AgeError::TooYoung)); // 自定义错误类型 实现了 std::error::Error
-            }                                             // 就可以装进Box<dyn Error> 中了
+            } // 就可以装进Box<dyn Error> 中了
             if age > 100 {
                 return Err(Box::new(AgeError::TooOld));
             }
@@ -190,7 +189,6 @@ mod two {
         two_2_main();
         two_3_main();
         two_4();
-
     }
 }
 

@@ -24,7 +24,8 @@ mod one {
         let handle = thread::spawn(|| {
             // spawn接收一个闭包 返回JoinHandle<T>
 
-            for i in 1..5 { // 1..5 左闭右开，打印 1 到 4
+            for i in 1..5 {
+                // 1..5 左闭右开，打印 1 到 4
                 println!("子线程:{i}");
                 thread::sleep(Duration::from_micros(100));
                 // 创建一个 100 微秒(百万分之一秒,即 0.1 毫秒)的时间长度。
@@ -37,8 +38,8 @@ mod one {
         }
 
         handle.join().unwrap(); // 等待子线程结束
-        // 主线程结束时程序会直接退出 子线程会被强制终止 所以需要join等待子线程
-        // join() 会阻塞当前线程,返回 Result<T, Box<dyn Any + Send>>:Ok是闭包的返回值,Err表示子线程panic了
+                                // 主线程结束时程序会直接退出 子线程会被强制终止 所以需要join等待子线程
+                                // join() 会阻塞当前线程,返回 Result<T, Box<dyn Any + Send>>:Ok是闭包的返回值,Err表示子线程panic了
     }
 
     fn one_2() {
@@ -53,7 +54,7 @@ mod one {
 
         match h.join() {
             Ok(result) => println!("结果:{result}"),
-            Err(_) => println!("子线程出错了")
+            Err(_) => println!("子线程出错了"),
         }
     }
 
@@ -62,14 +63,14 @@ mod one {
         // 三、move 闭包
         // ------------------------------------------------------------------------
         // move 闭包与所有权
-        let v = vec![1,2,3,4,5];
+        let v = vec![1, 2, 3, 4, 5];
 
         // let h = thread::spawn(|| println!("{:?}",v));
         // 编译错误：新线程可能比 v 活得更久
-// spawn 要求闭包是 'static 的：不能借用函数里的局部变量
+        // spawn 要求闭包是 'static 的：不能借用函数里的局部变量
 
         // 使用move 将所有权转移进闭包
-        let h = thread::spawn(move || println!("{:?}",v));
+        let h = thread::spawn(move || println!("{:?}", v));
         h.join().unwrap();
     }
 
@@ -79,16 +80,16 @@ mod one {
         // ------------------------------------------------------------------------
         // 作用域线程
         // 如果想在子线程中直接借用局部变量 不想move可以使用作用域线程
-        let mut data = vec![1,2,3,4];
+        let mut data = vec![1, 2, 3, 4];
         let mut total = 0;
 
         thread::scope(|s| {
-            s.spawn(|| println!("读取:{:?}",data)); // 不可变借用 data
+            s.spawn(|| println!("读取:{:?}", data)); // 不可变借用 data
             s.spawn(|| total += data.iter().sum::<i32>()); // 可变借用 total，同时不可变借用 data
         }); // 离开 scope 时 所有子线程自动 join
         println!("total:{total}");
         data.push(5); // scope 结束后可以正常使用
-        // scope 保证其中的线程在作用域结束前全部完成,所以借用是安全的
+                      // scope 保证其中的线程在作用域结束前全部完成,所以借用是安全的
     }
 
     fn one_5() {
@@ -98,10 +99,12 @@ mod one {
         // 线程构建器与常用函数
         let handle = thread::Builder::new()
             .name(String::from("work_1")) // 线程名
-            .stack_size(4 * 1024 * 1024)// 分配的栈内存
-            .spawn(|| { // Builder 的 spawn 返回 io::Result<JoinHandle>
-                println!("我是:{:?}",thread::current().name());
-            }).unwrap(); // 创建失败会返回 io::Result
+            .stack_size(4 * 1024 * 1024) // 分配的栈内存
+            .spawn(|| {
+                // Builder 的 spawn 返回 io::Result<JoinHandle>
+                println!("我是:{:?}", thread::current().name());
+            })
+            .unwrap(); // 创建失败会返回 io::Result
         handle.join().unwrap();
 
         // 常用函数
@@ -125,5 +128,4 @@ mod one {
 
 fn main() {
     one::one_main();
-
 }

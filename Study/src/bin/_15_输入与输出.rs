@@ -37,8 +37,8 @@ fn main() {
 
     let mut input = String::new(); // 准备一个空的 String 来存放输入，要修改所以加 mut
     io::stdin().read_line(&mut input).expect("读取失败"); // 读取一整行，追加到 input 里
-    // &mut input：把可变引用传给 read_line，它才能往里面写数据
-    // read_line 返回 Result，expect 表示：失败时 panic 并显示这段自定义信息
+                                                          // &mut input：把可变引用传给 read_line，它才能往里面写数据
+                                                          // read_line 返回 Result，expect 表示：失败时 panic 并显示这段自定义信息
 
     // read_line 会把用户按下的回车（换行符）也一并读进来，
     // 原代码直接打印会多出一个空行；用 trim() 去掉首尾空白和换行

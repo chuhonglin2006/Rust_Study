@@ -15,11 +15,11 @@ mod first {
     // 一、为什么需要生命周期
     // ------------------------------------------------------------------------
     pub fn first_1() {
-        let x = 10;      // x 拥有这个整数，活到函数结束
-        let y = &x;      // y 是 x 的引用（借用），指向 x
+        let x = 10; // x 拥有这个整数，活到函数结束
+        let y = &x; // y 是 x 的引用（借用），指向 x
         println!("{y}"); // 使用 y：此时 x 仍然有效，所以安全
-        // x是一个整数变量 y是对x的引用
-        // y通过引用访问x的数据 x在y使用期间一直有效
+                         // x是一个整数变量 y是对x的引用
+                         // y通过引用访问x的数据 x在y使用期间一直有效
     }
     // fn _first_2() {
     //     let y;                  // 先声明 y，此时还没有值
@@ -47,13 +47,12 @@ mod second {
     // 语法：以单引号开头的小写名字，通常用 'a、'b、'c
     // 位置：写在函数名后面的尖括号里声明，再用在参数和返回值的 & 后面
 
-
     // 函数返回的也是引用编译器不知道返回的引用究竟来自 x 还是 y
     // 因此需要告诉编译器它们之间的生命周期关系
     //
     // 如果不写标注（fn get_max(x: &i32, y: &i32) -> &i32），编译器会报错：
     // missing lifetime specifier（缺少生命周期标注）。
-    fn get_max<'a>(x:&'a i32,y:&'a i32) -> &'a i32 {
+    fn get_max<'a>(x: &'a i32, y: &'a i32) -> &'a i32 {
         // 'a 表示声明一个生命周期参数
         // x:&'a i32 表示x是一个引用 而且这个引用至少在 'a 所表示的范围内有效
         // -> &'a i32 表示返回的引用也必须满足 'a 生命周期的约束
@@ -76,21 +75,21 @@ mod second {
     }
 
     pub fn func_2() {
-        let a =10;           // a 活到 func_2 结束（活得久）
-        let result;          // result 先声明，稍后赋值
+        let a = 10; // a 活到 func_2 结束（活得久）
+        let result; // result 先声明，稍后赋值
         {
-            let b = 20;      // b 只活到内层花括号结束（活得短）
-            result = get_max(&a,&b); // 'a 从这里开始
-            // 传入 &a 和 &b，'a 取两者较短的，也就是 b 的有效范围
+            let b = 20; // b 只活到内层花括号结束（活得短）
+            result = get_max(&a, &b); // 'a 从这里开始
+                                      // 传入 &a 和 &b，'a 取两者较短的，也就是 b 的有效范围
             println!("{result}"); // 仍然在 'a 内使用 result，没问题
         } // 'a 在这里结束 b被销毁
-        // println!("{result}"); // 已经超出 'a 不能使用
-        // 即使 get_max 实际返回的是更大的 b 或 a，编译器也不会放行，
-        // 因为它只根据签名判断：返回值不能比 'a 活得更久。
+          // println!("{result}"); // 已经超出 'a 不能使用
+          // 即使 get_max 实际返回的是更大的 b 或 a，编译器也不会放行，
+          // 因为它只根据签名判断：返回值不能比 'a 活得更久。
     }
 
     // 多个不同的生命周期
-    fn print_data<'a,'b>(x:&'a str,y:&'b str) {
+    fn print_data<'a, 'b>(x: &'a str, y: &'b str) {
         // 这里生命了两个不同的生命周期 x使用'a y使用'b
         // 两个参数的有效期互不相关，这个函数也没有返回引用，
         // 所以不需要把它们绑在一起。
@@ -101,7 +100,7 @@ mod second {
         let name = String::from("Tom"); // name 活得久
         {
             let message = String::from("Hello"); // message 活得短
-            print_data(&name,&message);
+            print_data(&name, &message);
             // 两个引用生命周期不同也没有问题：
             // 函数只是在调用期间使用它们，不会把引用带出内层作用域。
         }
@@ -122,8 +121,8 @@ mod third {
         // struct _Student<'a,'b>：在结构体名字后面声明生命周期参数
         name: &'a str, // 表示 name 保存的是一个引用，这个引用必须在结构体使用期间保持有效
         // Student 不能比它所引用的字符串活得更久
-        teacher: &'b str  // 结构体中也能有多个生命周期
-        // 这里 name 和 teacher 可以分别来自不同的数据，各自有各自的有效范围
+        teacher: &'b str, // 结构体中也能有多个生命周期
+                          // 这里 name 和 teacher 可以分别来自不同的数据，各自有各自的有效范围
     }
 
     // fn _func_3() {
@@ -152,7 +151,7 @@ mod fourth {
     // 当结构体使用了生命周期参数，给它实现方法时，也需要正确处理生命周期
 
     struct Student<'a> {
-        name:&'a str // 保存的是对外部字符串的引用，不拥有数据
+        name: &'a str, // 保存的是对外部字符串的引用，不拥有数据
     }
 
     impl<'a> Student<'a> {
@@ -169,9 +168,9 @@ mod fourth {
     pub fn func_4() {
         let name = String::from("Tom"); // 字符串数据由 name 拥有
         let stu = Student {
-            name:&name // stu 借用 name，stu 不能比 name 活得更久
+            name: &name, // stu 借用 name，stu 不能比 name 活得更久
         };
-        println!("{}",stu.get_name());
+        println!("{}", stu.get_name());
         // 变量按声明的逆序销毁：先销毁 stu，再销毁 name，
         // 所以 stu 在使用期间，name 一直有效，没有问题。
     }
@@ -187,13 +186,17 @@ mod ruler {
     // 才会报错，要求你手动标注。
 
     // 1.每个引用参数都有自己的生命周期
-    fn _test(x:&str,y:&str) {} //相当于:
-    fn _test_2<'a,'b>(x:&'a str,b:&'b str) {}
+    fn _test(x: &str, y: &str) {} //相当于:
+    fn _test_2<'a, 'b>(x: &'a str, b: &'b str) {}
     // 即：两个引用参数，编译器自动给它们分配两个不同的生命周期。
 
     // 2.如果只有一个输入生命周期 返回引用使用它
-    fn _get_name(name:&str) -> &str {name} // 相当于:
-    fn _get_name_2<'a>(name:&'a str) -> &'a str {name}
+    fn _get_name(name: &str) -> &str {
+        name
+    } // 相当于:
+    fn _get_name_2<'a>(name: &'a str) -> &'a str {
+        name
+    }
     // 因为只有一个输入引用，编译器可以推断返回引用来自它
     // （这也解释了为什么 get_max 有两个输入引用时必须手动标注：
     //   有两个输入生命周期，编译器无法确定返回值该用哪一个）
@@ -213,12 +216,7 @@ mod ruler {
             &self.name
         }
     } // 这意味着返回的引用不能比 self 的借用活得更久
-    // 也就是说：只要 _Student 实例还有效，返回的 &str 才能使用。
-
-
-
-
-
+      // 也就是说：只要 _Student 实例还有效，返回的 &str 才能使用。
 }
 
 mod static_life {
@@ -228,7 +226,7 @@ mod static_life {
     // 'static 是一个特殊的生命周期 它表示引用在整个程序运行期间都有效
 
     pub fn _func_6() {
-        let s:&'static str = "hello";
+        let s: &'static str = "hello";
         println!("{s}");
         // 字符串字面量存储在程序的只读数据区域中，具有整个程序运行期间的有效性
         // 所以字符串字面量的类型实际上就是 &'static str。
@@ -237,10 +235,9 @@ mod static_life {
     }
 }
 
-
 fn main() {
-    first::first_1();   // 演示：引用在数据有效期内使用
-    second::func_2();   // 演示：get_max 与生命周期标注
+    first::first_1(); // 演示：引用在数据有效期内使用
+    second::func_2(); // 演示：get_max 与生命周期标注
     second::func_2_2(); // 演示：多个不同的生命周期
-    fourth::func_4();   // 演示：结构体 + impl 中的生命周期
+    fourth::func_4(); // 演示：结构体 + impl 中的生命周期
 }

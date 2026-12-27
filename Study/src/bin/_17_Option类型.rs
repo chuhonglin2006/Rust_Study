@@ -63,7 +63,7 @@ fn main() {
     println!("{}", q.unwrap_or(0)); // 没取到值，就使用你指定的默认值 0
     println!("{}", q.unwrap_or_default()); // 使用该类型的默认值（i32 的默认值是 0）
     println!("{}", q.unwrap_or_else(|| 100)); // 100。用闭包"惰性计算"默认值，默认值计算开销大时用它
-    // 区别：unwrap_or(…) 不管需不需要都会先算出默认值；unwrap_or_else(…) 只有 None 时才执行闭包
+                                              // 区别：unwrap_or(…) 不管需不需要都会先算出默认值；unwrap_or_else(…) 只有 None 时才执行闭包
 
     // ---------- 判断状态 ----------
     let w = Some(1);
@@ -74,7 +74,7 @@ fn main() {
     // ---------- map：对里面的值进行变换 ----------
     let o = Some(5);
     let o = o.map(|n| n * 2); // |n| n * 2 是闭包（匿名函数），把 Some 里的值乘 2
-    // Some 时执行变换，None 时原样保持 None
+                              // Some 时执行变换，None 时原样保持 None
     println!("{:?}", o); // Some(10)
 
     // ---------- filter：不满足条件就变成 None ----------

@@ -46,9 +46,18 @@ struct Data<T, U> {
     second: U,
 }
 fn func() {
-    let a = Data { value: 10, second: 3.14 }; // T=i32, U=f64
-    let b = Data { value: "Hello", second: 10 }; // T=&str, U=i32
-    let c = Data { value: 3.14, second: "a" }; // T=f64, U=&str
+    let a = Data {
+        value: 10,
+        second: 3.14,
+    }; // T=i32, U=f64
+    let b = Data {
+        value: "Hello",
+        second: 10,
+    }; // T=&str, U=i32
+    let c = Data {
+        value: 3.14,
+        second: "a",
+    }; // T=f64, U=&str
 
     println!(
         "{} {} {} {} {} {}",

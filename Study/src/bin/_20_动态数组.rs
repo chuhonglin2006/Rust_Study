@@ -29,9 +29,9 @@ fn main() {
     v.truncate(4); // 只保留前 4 个：[1, 2, 3, 4]
     println!("{:?}", v);
     v.clear(); // 清空所有元素
-    // pop() 返回 Option<T>，因为空 Vec 没东西可弹
-    // remove 和 insert 需要移动后面的元素，是 O(n) 操作；push / pop 均摊 O(1)，很快
-    // 下标越界时，remove / insert 会 panic
+               // pop() 返回 Option<T>，因为空 Vec 没东西可弹
+               // remove 和 insert 需要移动后面的元素，是 O(n) 操作；push / pop 均摊 O(1)，很快
+               // 下标越界时，remove / insert 会 panic
 
     // ---------- 访问元素 ----------
     let v: Vec<i32> = vec![1, 2, 3, 4, 5];
@@ -75,9 +75,9 @@ fn main() {
     let mut v: Vec<i32> = vec![1, 2, 3];
 
     let first = &v[1]; // first 是对 v 内部元素的不可变引用
-    // v.push(4); // 编译报错！
-    // 原因：push 时如果容量不够，Vec 会重新分配一块更大的内存，把旧数据搬过去，旧内存被释放，
-    // 这时 first 指向的就是已释放的内存（悬垂引用）。所以 Rust 禁止"持有引用的同时修改 Vec"
+                       // v.push(4); // 编译报错！
+                       // 原因：push 时如果容量不够，Vec 会重新分配一块更大的内存，把旧数据搬过去，旧内存被释放，
+                       // 这时 first 指向的就是已释放的内存（悬垂引用）。所以 Rust 禁止"持有引用的同时修改 Vec"
     println!("{first}"); // 先使用 first（之后 first 不再用了）
     v.push(4); // 再修改，这样就没问题
     let first = v[0]; // 或者直接"拷贝"一个值出来（i32 是 Copy），而不是借用

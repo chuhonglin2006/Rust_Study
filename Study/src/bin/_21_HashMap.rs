@@ -28,7 +28,7 @@ fn main() {
 
     let result = score.get("张三");
     println!("{:?}", result); // Some(90)
-    // get 返回的是 Option<&V>，因为 get 只是"借用"集合中的数据，不拿走数据
+                              // get 返回的是 Option<&V>，因为 get 只是"借用"集合中的数据，不拿走数据
 
     // 检查 Key 是否存在
     println!("{}", score.contains_key("张三")); // true
@@ -54,13 +54,13 @@ fn main() {
     for (name, s) in &score {
         println!("{name}:{s}");
     }
-    
+
     // ---------- 其它方法 ----------
     let mut score: HashMap<&str, i32> = HashMap::from([("张三", 90), ("李四", 85), ("王五", 95)]);
     // 获取元素数量
     println!("{}", score.len()); // 3
-    // 判断是否为空
+                                 // 判断是否为空
     println!("{}", score.is_empty()); // false
-    // 清空
+                                      // 清空
     score.clear();
 }

@@ -18,7 +18,8 @@ mod one {
     // ------------------------------------------------------------------------
     // 闭包的定义
     fn one_1() {
-        let _hello = || { // 把闭包存进变量；这里只定义、没有调用，所以不会打印
+        let _hello = || {
+            // 把闭包存进变量；这里只定义、没有调用，所以不会打印
             println!("hello");
         };
         // || 表示闭包没有参数
@@ -27,10 +28,11 @@ mod one {
 
     fn one_2() {
         // 定义一个有参数的闭包
-        let add = |a:i32,b:i32| -> i32 { // 参数和返回值也能像普通函数一样标注类型
+        let add = |a: i32, b: i32| -> i32 {
+            // 参数和返回值也能像普通函数一样标注类型
             a + b
         };
-        let result = add(10,20);
+        let result = add(10, 20);
         println!("{result}")
     }
 
@@ -61,8 +63,9 @@ mod two {
     fn two_2() {
         // 可变借用 如果闭包需要修改外部变量 就需要可变借用
         let mut num = 10; // 这个mut 表示变量可以修改
-        // 闭包可变借用 num
-        let mut add = || { // 这个mut 表示闭包变量本身允许以可变方式调用
+                          // 闭包可变借用 num
+        let mut add = || {
+            // 这个mut 表示闭包变量本身允许以可变方式调用
             num += 10;
         };
         add();
@@ -83,7 +86,9 @@ mod two {
 
         // 如果里面是实现了 Copy 的类型 可以继续使用 move 捕获时 实际上是复制了一份 而不是让外部变量失效
         let num = 10;
-        let print_num = move || {println!("{num}");};
+        let print_num = move || {
+            println!("{num}");
+        };
         print_num();
         println!("{num}");
     }
@@ -93,7 +98,6 @@ mod two {
         two_1();
         two_2();
         two_3();
-
     }
 }
 
@@ -129,7 +133,8 @@ mod three {
         // FnMut 可变调用
         let mut num = 10;
         // 修改外部变量
-        let mut add = || { // FnMut 调用时需要可变借用闭包本身
+        let mut add = || {
+            // FnMut 调用时需要可变借用闭包本身
             num += 1;
             println!("{num}");
         };
@@ -187,16 +192,19 @@ mod four {
     // 闭包作为函数返回值
     // 不同闭包拥有不同的匿名类型，因此不能直接使用普通的 fn 返回类型来描述任意闭包
 
-    fn four_1() -> impl  Fn(i32) -> i32 { // impl Fn(i32) -> i32：返回某个实现了该 trait 的具体类型
+    fn four_1() -> impl Fn(i32) -> i32 {
+        // impl Fn(i32) -> i32：返回某个实现了该 trait 的具体类型
         // 返回一个 Fn闭包
         let num = 10;
-        move |x| { // 这里使用move是因为num是函数内的变量 函数结束后 局部变量会被销毁
-                        // 如果闭包只借用 num，返回的闭包就可能引用已经失效的数据
+        move |x| {
+            // 这里使用move是因为num是函数内的变量 函数结束后 局部变量会被销毁
+            // 如果闭包只借用 num，返回的闭包就可能引用已经失效的数据
             x + num
         }
     }
 
-    fn four_2() -> impl FnMut() -> i32 { // 这个函数实现了 FnMut() -> i32 的闭包
+    fn four_2() -> impl FnMut() -> i32 {
+        // 这个函数实现了 FnMut() -> i32 的闭包
         // 返回一个 FnMut闭包
         let mut count = 0;
         move || {
@@ -220,13 +228,13 @@ mod four {
 
     pub fn four_main() {
         let add = four_1();
-        println!("{}",add(1));
-        println!("{}",add(2)); // num 一直保存在闭包里，结果是 12
+        println!("{}", add(1));
+        println!("{}", add(2)); // num 一直保存在闭包里，结果是 12
 
         let mut counter = four_2();
-        println!("{}",counter());
-        println!("{}",counter());
-        println!("{}",counter()); // 打印 3：count 保存在闭包内部，每次调用都在上次的基础上 +1
+        println!("{}", counter());
+        println!("{}", counter());
+        println!("{}", counter()); // 打印 3：count 保存在闭包内部，每次调用都在上次的基础上 +1
 
         let print = four_3();
         print();
@@ -239,5 +247,4 @@ fn main() {
     two::two_main();
     three::three_main();
     four::four_main();
-
 }

@@ -9,9 +9,9 @@
 
 // 创建一个枚举，里面每一项叫"变体"
 enum Message {
-    Quit,                    // 不带数据
-    Move { x: i32, y: i32 }, // 携带两个具名字段（像结构体）
-    Writer(String),          // 携带一个 String
+    Quit,                       // 不带数据
+    Move { x: i32, y: i32 },    // 携带两个具名字段（像结构体）
+    Writer(String),             // 携带一个 String
     ChangeColor(i32, i32, i32), // 携带 3 个 i32（像元组）
 }
 
@@ -73,8 +73,8 @@ fn main() {
         }
         Message::Writer(text) => {
             println!("消息:{text}") // 这里的 text 是一个"模式绑定变量"
-            // 当匹配到 Message::Writer(String::from("Rust")) 时，
-            // Rust 会把里面的 String 数据绑定到 text 上
+                                    // 当匹配到 Message::Writer(String::from("Rust")) 时，
+                                    // Rust 会把里面的 String 数据绑定到 text 上
         }
         Message::ChangeColor(x, y, z) => {
             println!("颜色改变为:{x},{y},{z}")

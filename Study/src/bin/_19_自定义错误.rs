@@ -61,7 +61,7 @@ fn check_age(input: &str) -> Result<u32, AgeError> {
 // ---------- 携带数据的错误变体 ----------
 #[derive(Debug)]
 enum InputError {
-    NotNumber(String), // 把出错的原始输入带上
+    NotNumber(String),                             // 把出错的原始输入带上
     OutOfRange { input: u32, min: u32, max: u32 }, // 把输入值和合法范围带上，报错更清楚
 }
 impl fmt::Display for InputError {
@@ -79,7 +79,9 @@ impl Error for InputError {}
 fn check_input(input: &str) -> Result<u32, InputError> {
     // map_err：只转换错误部分，这里把 ParseIntError 换成带有原始输入的 NotNumber
     // 这里没有为 InputError 实现 From，所以用 map_err 手动转换，再用 ? 返回
-    let input: u32 = input.parse().map_err(|_| InputError::NotNumber(input.to_string()))?;
+    let input: u32 = input
+        .parse()
+        .map_err(|_| InputError::NotNumber(input.to_string()))?;
     if !(1..=150).contains(&input) {
         return Err(InputError::OutOfRange {
             input,

@@ -22,7 +22,7 @@ fn main() {
     };
 
     let student_2 = student; // 结构体整体被"移动"给 student_2
-    // println!("{}", student.name) // 编译错误：student 已经失效
+                             // println!("{}", student.name) // 编译错误：student 已经失效
     println!("{},{}", student_2.name, student_2.age);
     // 原因：String 没有实现 Copy，所以整个结构体的所有权发生移动，
     // student_2 获得所有权，student 不再有效
@@ -46,7 +46,7 @@ fn main() {
 
     // 一个结构体想要实现 Copy，它的所有字段都必须实现 Copy（并且还需要同时实现 Clone）
     // 【补充】例如下面这个只含整数的结构体可以 Copy：
-    #[derive(Copy,Clone)]
+    #[derive(Copy, Clone)]
     struct Point {
         x: i32,
         y: i32,

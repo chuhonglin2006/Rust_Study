@@ -14,7 +14,7 @@
 //   thiserror ：写库，调用者需要匹配具体的错误类型
 
 mod one {
-    use anyhow::{anyhow, bail, ensure, Result,Context};
+    use anyhow::{anyhow, bail, ensure, Context, Result};
     use std::{fs, io};
 
     // ------------------------------------------------------------------------
@@ -33,9 +33,9 @@ mod one {
         // 二、三个宏
         // ------------------------------------------------------------------------
         // 创建错误的三个宏
-        fn check_age(age:i32) -> Result<()> {
+        fn check_age(age: i32) -> Result<()> {
             // ensure! : 条件不满足直接返回错误 返回 Err
-            ensure!(age >= 0,"年龄:{age}不能为负数");
+            ensure!(age >= 0, "年龄:{age}不能为负数");
 
             if age > 150 {
                 // bail! : 直接return Err(anyhow!(...))
@@ -51,15 +51,15 @@ mod one {
 
         println!("check_age_1结果");
         let error = check_age(-1);
-        println!("{:?}",error);
+        println!("{:?}", error);
 
         println!("check_age_2结果");
         let error = check_age(200);
-        println!("{:?}",error);
+        println!("{:?}", error);
 
         println!("make_error结果");
         let error = make_err();
-        println!("{:?}",error); // 打印 出错了
+        println!("{:?}", error); // 打印 出错了
     }
 
     fn one_3() {
@@ -68,13 +68,14 @@ mod one {
         // ------------------------------------------------------------------------
         // Context : 添加说明
 
-        fn load(path:&str) -> Result<String> {
-            fs::read_to_string(path).with_context(|| format!("读取配置文件失败:{path}")) // 闭包只在出错时执行
+        fn load(path: &str) -> Result<String> {
+            fs::read_to_string(path).with_context(|| format!("读取配置文件失败:{path}"))
+            // 闭包只在出错时执行
         }
 
         fn run() -> Result<()> {
             let text = load("app.toml").context("初始化应用失败")?;
-            let port:u16 = text.trim().parse().context("端口号不是有效数子")?; // parse 的错误同样可以加说明（提示文字里的"数子"应为"数字"）
+            let port: u16 = text.trim().parse().context("端口号不是有效数子")?; // parse 的错误同样可以加说明（提示文字里的"数子"应为"数字"）
             println!("{port}");
             Ok(())
         }
@@ -91,42 +92,39 @@ mod one {
             Ok(_) => println!("读取成功"),
             Err(e) => {
                 println!("{e}"); // 只显示最外层 : 初始化应用失败
-                println!("{:#}",e); // 单行显示整条链
-                // {:?} 打印错误信息和 Caused by 列表（开启 RUST_BACKTRACE 时还带调用栈）
+                println!("{:#}", e); // 单行显示整条链
+                                     // {:?} 打印错误信息和 Caused by 列表（开启 RUST_BACKTRACE 时还带调用栈）
 
                 // 手动遍历
-                for cause in e.chain() { // 从最外层到最底层依次遍历
+                for cause in e.chain() {
+                    // 从最外层到最底层依次遍历
                     eprintln!("原因:{cause}"); // eprintln! 输出到标准错误流 stderr
                 }
                 let root = e.root_cause(); // 最底层的原始错误
                 println!("{root}");
 
                 // 向下转型
-                if let Some(io_err) = e.downcast_ref::<io::Error>() { // downcast_ref：尝试取回具体的错误类型，即使外面包了多层 context 也能找到
+                if let Some(io_err) = e.downcast_ref::<io::Error>() {
+                    // downcast_ref：尝试取回具体的错误类型，即使外面包了多层 context 也能找到
                     if io_err.kind() == io::ErrorKind::NotFound {
                         println!("文件不存在");
                     }
                 }
-
             }
         }
-
     }
-
-    
 
     // 本例中 config.toml 和 app.toml 都不存在时，打印的都是错误分支
     pub fn one_main() {
         println!("one_1结果:");
         let cfg = one_1();
-        println!("{:?}",cfg);
+        println!("{:?}", cfg);
 
         println!("one_2结果");
         one_2();
 
         println!("one_3结果");
         one_3();
-
     }
 }
 

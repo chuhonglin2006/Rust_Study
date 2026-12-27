@@ -46,7 +46,10 @@ fn main() {
         graduated: false,
     };
     // 用 实例.字段 访问
-    println!("{} {} {} {}", student.name, student.age, student.score, student.graduated);
+    println!(
+        "{} {} {} {}",
+        student.name, student.age, student.score, student.graduated
+    );
 
     // 调用关联函数：用 结构体名::函数名()
     Student::say_hello();
