@@ -244,9 +244,12 @@ mod three {
 
         // 线程A
         let handle_a = thread::spawn(move || {
+            // 将副本移动到线程 : 新线程可能比创建它的函数执行的更久
+            // 使用 move 可以让闭包获取 count_a 的所有权 确保它在新线程中有效
+
             // 循环1000次
             for _ in 0..1000 {
-                // 获取锁
+                // 获取锁 : 如果另一个线程正在修改数据，就需要等待
                 let mut num = count_a.lock().unwrap();
 
                 // 修改共享数据
@@ -279,6 +282,11 @@ mod three {
         let result = count.lock().unwrap();
         println!("{}",*result);
     }
+
+    /// Arc实现了Send 可以安全地移动到其它线程
+    /// 两个Trait :
+    /// 1.Send : 所有权可以安全的转移到其它线程
+    /// 2.Sync : 共享引用可以安全的在线程之间共享
 
 
     pub fn three_main() {
