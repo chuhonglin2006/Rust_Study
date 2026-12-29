@@ -22,7 +22,7 @@ mod one {
 
         // 再次尝试初始化
         let result = cell.set(200);
-        // set() 尝试设置数据 如果容器未初始化 就会设置成功 如果已初始化就会返回错误并把没有设置进去的值返还给调用者
+        // set() 尝试设置数据 如果容器未初始化 就会设置成功 如果已初始化就会返回Err并把没有设置进去的值返还给调用者
 
         println!("第二次初始化:{:?}", result);
 
@@ -92,8 +92,70 @@ mod one {
     }
 }
 
+mod two {
+    /// LazyLock : 创建时就指定初始化函数 第一次访问数据时自动执行
+    use std::sync::{LazyLock};
+    use std::thread;
+
+    fn two_1() {
+        // 基本使用
+        // 创建延迟初始化变量
+        let config = LazyLock::new(|| {
+            println!("正在初始化");
+
+            String::from("App Config")
+            // 这里虽然已经创建了config 但是内部的String不会立即创建
+
+        });
+        println!("变量已创建");
+
+        // 第一次访问 执行初始化闭包
+        println!("{}",*config); // LazyLock<T>实现了 Deref Trait * 就是通过解引用获取内部的值
+
+        // 第二次访问 直接使用之前的数据
+        println!("{}",*config);
+
+
+    }
+
+    fn two_2() {
+        // 多线程初始化
+
+        static CONFIG: LazyLock<String> = LazyLock::new(|| {
+            println!("正在加载配置");
+            String::from("mysql://localhost:3306/xxx")
+        });
+
+        let mut handles = vec![];
+
+        for i in 0..5 {
+            let handle = thread::spawn(move || {
+                println!("线程:{i}:{}",*CONFIG);
+            });
+            handles.push(handle);
+        }
+
+        for handle in handles {
+            handle.join().unwrap();
+        }
+
+        // 多个线程访问时 只有一个线程会执行初始化闭包 其它线程如果遇到初始化正在进行 会等待
+        // 初始化成功后 所有线程都可以读取同一份数据
+        // 如果 LazyLock 的初始化闭包发生 panic，这个 LazyLock 就会被永久标记为中毒，后续访问也会 panic
+    }
+
+
+    
+    pub fn two_main() {
+        two_1();
+        two_2();
+    }
+
+}
+
 
 fn main() {
     one::one_main();
+    two::two_main();
 
 }
