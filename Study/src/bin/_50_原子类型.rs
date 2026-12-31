@@ -154,12 +154,54 @@ mod two {
         println!("{}", count.load(Ordering::SeqCst));
     }
 
+    fn two_4() {
+        // 使用compare_exchange 实现只允许一个线程执行任务
+
+        fn work() {
+            println!("正在执行任务");
+            thread::sleep(Duration::from_secs(3));
+            println!("任务执行完毕");
+        }
+
+        // false表示任务还没有被领取
+        let started = Arc::new(AtomicBool::new(false));
+        let mut handles = vec![];
+
+        for i in 0..5 {
+            let started = Arc::clone(&started);
+
+            let handle = thread::spawn(move || {
+                // 尝试将 false修改为true
+                let result = started.compare_exchange(
+                    false,true,Ordering::SeqCst,Ordering::SeqCst
+                );
+
+                match result {
+                    // 修改成功说明当前线程成功领取任务
+                    Ok(_) => {
+                        println!("线程:{i}获取执行权");
+                        work();
+                    }
+                    Err(_) => {
+                        println!("线程:{i}没有获取执行权");
+                    }
+                }
+            });
+            handles.push(handle);
+        }
+        for handle in handles {
+            handle.join().unwrap();
+        }
+        // 只有一个线程能成功将 false修改为true
+    }
+
 
 
     pub fn two_main() {
         two_1();
         two_2();
         two_3();
+        two_4();
     }
 }
 
